@@ -1,12 +1,12 @@
 {
   "name": "Meine Tagesliste",
   "short_name": "Tagesliste",
-  "description": "Eine einfache Liste für Dinge, an die du heute denken möchtest.",
+  "description": "Deine persönliche Liste mit eigenen Kategorien und Zutaten-Ideen.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f4e9",
-  "theme_color": "#326f48",
+  "background_color": "#f8f6ef",
+  "theme_color": "#34694a",
   "icons": [
     {
       "src": "./icon.svg",
