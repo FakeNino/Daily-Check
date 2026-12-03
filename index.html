@@ -3,358 +3,931 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#326f48">
+  <meta name="theme-color" content="#34694a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Tagesliste">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <title>Meine Tagesliste</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #263d2d;
-      --muted: #788273;
-      --green: #2f7048;
-      --line: #e8e8dc;
-      --paper: #fffefa;
-      --bg: #f5f4e9;
-      font-family: ui-rounded, "Avenir Next", Avenir, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ink:#28382f; --muted:#788276; --green:#34694a; --green-dark:#28563b;
+      --paper:#fffefa; --line:#e9e9df; --cream:#f8f6ef; --mint:#e9f2e4;
+      --peach:#ffe8d6; --gold:#f2bf66; --rose:#e57c72;
+      font-family:ui-rounded,"Avenir Next",Avenir,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing:border-box; }
     body {
-      min-height: 100vh;
-      margin: 0;
-      padding: max(22px, env(safe-area-inset-top)) 16px max(26px, env(safe-area-inset-bottom));
-      background:
-        radial-gradient(ellipse at 4% 5%, rgba(255, 217, 153, .38), transparent 30%),
-        radial-gradient(ellipse at 100% 33%, rgba(187, 222, 181, .45), transparent 29%),
-        var(--bg);
-      color: var(--ink);
+      min-height:100vh; margin:0; padding:max(22px,env(safe-area-inset-top)) 16px max(34px,env(safe-area-inset-bottom));
+      background:radial-gradient(ellipse at 2% 2%,rgba(255,202,156,.38),transparent 28%),
+        radial-gradient(ellipse at 100% 24%,rgba(189,218,175,.38),transparent 29%),var(--cream);
+      color:var(--ink);
     }
-    main { width: min(100%, 560px); margin: 0 auto; }
-    .topline { display:flex; align-items:center; gap:12px; margin:4px 2px 22px; }
+    main { width:min(100%,570px); margin:0 auto; }
+    button,input,select { font:inherit; }
+    button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:3px solid #a7c89b; outline-offset:3px; }
+    .page-header { padding:4px 3px 17px; }
+    .topline { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
     .brand-mark {
-      display:grid; place-items:center; width:48px; height:48px; border-radius:17px;
-      background:#e5efda; font-size:26px; transform:rotate(-5deg);
+      display:grid; place-items:center; width:49px; height:49px; flex:0 0 auto;
+      border:1px solid rgba(255,255,255,.82); border-radius:17px; background:linear-gradient(145deg,#fff8e9,#eaf2df);
+      box-shadow:0 7px 18px rgba(67,83,56,.08); font-size:26px; transform:rotate(-4deg);
     }
-    .eyebrow { margin:0 0 3px; color:var(--green); font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    .date { margin:0; color:var(--muted); font-size:13px; font-weight:600; }
-    h1 { margin:0; font-size:clamp(35px, 9vw, 46px); line-height:1; letter-spacing:-.055em; }
-    .intro { margin:10px 0 19px; color:#687364; font-size:15px; line-height:1.45; }
+    .eyebrow { margin:0 0 3px; color:var(--green); font-size:10px; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
+    .date { margin:0; color:var(--muted); font-size:13px; font-weight:650; }
+    .title-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    h1 { margin:0; color:#294532; font-family:Georgia,"Times New Roman",serif; font-size:clamp(36px,9.5vw,48px); font-weight:500; line-height:1.04; letter-spacing:-.055em; }
+    .intro { max-width:380px; margin:9px 0 0; color:#6d786c; font-size:14px; line-height:1.5; }
+    .fruit-doodle { position:relative; flex:0 0 auto; padding:5px 12px 8px; font-size:38px; transform:rotate(8deg); }
+    .fruit-doodle::after { content:"✦"; position:absolute; top:-3px; right:0; color:#e7a84c; font-size:15px; }
     .progress-card {
-      position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:14px;
-      padding:19px 20px; border-radius:23px; color:#fff; background:linear-gradient(125deg,#2c6845,#477c50);
-      box-shadow:0 12px 25px rgba(46,102,65,.18);
+      overflow:hidden; position:relative; padding:18px 19px 15px; border-radius:23px; color:#fff;
+      background:linear-gradient(128deg,#2f6544,#4d8053); box-shadow:0 12px 25px rgba(47,101,68,.17);
     }
     .progress-card::after {
-      content:""; position:absolute; width:132px; height:132px; right:22px; top:-74px;
-      border:1px solid rgba(255,255,255,.13); border-radius:50%;
-      box-shadow:0 0 0 19px rgba(255,255,255,.055),0 0 0 39px rgba(255,255,255,.035);
+      content:""; position:absolute; right:47px; top:-82px; width:158px; height:158px;
+      border:1px solid rgba(255,255,255,.14); border-radius:50%;
+      box-shadow:0 0 0 22px rgba(255,255,255,.06),0 0 0 45px rgba(255,255,255,.035); pointer-events:none;
     }
-    .progress-copy { position:relative; z-index:1; }
-    .progress-title { margin:0 0 4px; font-size:15px; font-weight:750; }
+    .progress-top { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .progress-title { margin:0 0 4px; font-size:15px; font-weight:800; letter-spacing:-.01em; }
     .progress-subtitle { margin:0; color:rgba(255,255,255,.78); font-size:12px; }
-    .progress-number { position:relative; z-index:1; flex:0 0 auto; font-size:27px; font-weight:800; letter-spacing:-.04em; }
-    .progress-track { height:7px; margin:11px 4px 23px; overflow:hidden; border-radius:20px; background:#e4e6d9; }
-    .progress-fill { width:0; height:100%; border-radius:inherit; background:#f0b858; transition:width .2s ease; }
-    .section-title { margin:0 0 10px 3px; font-size:16px; font-weight:800; letter-spacing:-.02em; }
+    .score-bubble {
+      display:grid; place-items:center; width:66px; height:66px; flex:0 0 auto; border:1px solid rgba(255,255,255,.25);
+      border-radius:21px; background:rgba(255,255,255,.13); transform:rotate(3deg);
+    }
+    .score-bubble strong { font-size:20px; line-height:1; }
+    .score-bubble span { margin-top:-9px; color:rgba(255,255,255,.8); font-size:10px; }
+    .progress-track { height:7px; margin-top:14px; overflow:hidden; border-radius:20px; background:rgba(255,255,255,.2); }
+    .progress-fill { width:0; height:100%; border-radius:inherit; background:var(--gold); transition:width .25s ease; }
+    .section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:24px 2px 10px; }
+    h2 { margin:0; font-size:17px; font-weight:850; letter-spacing:-.025em; }
+    .helper { color:var(--muted); font-size:11px; }
+    .heading-main { display:grid; gap:3px; }
+    .manage-button {
+      min-height:36px; padding:0 11px; border:1px solid #dfe7d8; border-radius:12px;
+      background:#edf4e9; color:#46634b; cursor:pointer; font-size:11px; font-weight:800;
+    }
+    .manage-button[aria-expanded="true"] { border-color:#c4d7b8; background:#e2eedb; }
+    .category-manager {
+      margin:0 0 14px; padding:14px; border:1px solid #e4e9dc; border-radius:18px;
+      background:rgba(255,254,250,.94); box-shadow:0 6px 16px rgba(49,67,48,.04);
+    }
+    #category-manager[hidden] { display:none; }
+    .manager-heading { margin:0 0 4px; font-size:13px; font-weight:850; }
+    .manager-note { margin:0 0 12px; color:var(--muted); font-size:11px; line-height:1.45; }
+    #category-editor { display:grid; gap:7px; }
+    .category-edit-row { display:grid; grid-template-columns:58px minmax(0,1fr) 36px; gap:7px; }
+    .category-edit-row input, #new-category-emoji, #new-category-name {
+      min-width:0; height:40px; padding:0 10px; border:1px solid #e3e7dd; border-radius:11px;
+      background:#fff; color:var(--ink); font-size:12px;
+    }
+    .category-edit-row .category-emoji-input { text-align:center; font-size:17px; }
+    .category-delete {
+      display:grid; place-items:center; width:36px; height:40px; border:0; border-radius:11px;
+      background:#fff2ec; color:#a85c4e; cursor:pointer; font-size:19px;
+    }
+    .category-delete:disabled { opacity:.35; cursor:not-allowed; }
+    .new-category-form { margin-top:12px; padding-top:12px; border-top:1px solid #eceee6; }
+    .new-category-fields { display:grid; grid-template-columns:58px minmax(0,1fr); gap:7px; }
+    #new-category-emoji { text-align:center; font-size:17px; }
+    #new-category-button {
+      width:100%; min-height:41px; margin-top:7px; border:0; border-radius:12px;
+      background:#e9a057; color:#3e3422; cursor:pointer; font-size:12px; font-weight:850;
+    }
     .filters {
-      display:flex; gap:8px; overflow-x:auto; margin:0 -16px 14px; padding:2px 16px 8px;
+      display:flex; gap:8px; overflow-x:auto; margin:0 -16px 13px; padding:2px 16px 8px;
       scrollbar-width:none; -webkit-overflow-scrolling:touch;
     }
     .filters::-webkit-scrollbar { display:none; }
     .filter {
-      flex:0 0 auto; min-height:39px; padding:0 13px; border:1px solid #e6e5d8; border-radius:99px;
-      background:rgba(255,254,250,.83); color:#697566; font:inherit; font-size:13px; font-weight:700; cursor:pointer;
-      transition:background .15s ease, color .15s ease, border-color .15s ease;
+      min-height:39px; flex:0 0 auto; padding:0 13px; border:1px solid #e6e7dc; border-radius:99px;
+      background:rgba(255,254,250,.9); color:#697567; cursor:pointer; font-size:12px; font-weight:750;
+      box-shadow:0 2px 5px rgba(50,65,47,.025); transition:background .15s ease,color .15s ease,transform .15s ease;
     }
-    .filter[aria-pressed="true"] { border-color:#326f48; background:#326f48; color:#fff; }
+    .filter:active { transform:scale(.97); }
+    .filter[aria-pressed="true"] { border-color:var(--green); background:var(--green); color:#fff; }
     #items { display:grid; gap:9px; margin:0; padding:0; list-style:none; }
     .item {
-      display:flex; align-items:center; gap:12px; min-height:64px; padding:11px 12px;
-      border:1px solid var(--line); border-radius:17px; background:var(--paper);
-      box-shadow:0 4px 12px rgba(52,69,46,.035);
+      display:flex; align-items:center; gap:11px; min-height:67px; padding:10px 11px; border:1px solid var(--line);
+      border-radius:18px; background:var(--paper); box-shadow:0 5px 13px rgba(51,67,48,.045); transition:background .15s ease,border-color .15s ease;
     }
-    .item.is-checked { background:#f3f8ef; border-color:#dbe8d6; }
+    .item.is-checked { border-color:#dbe8d6; background:#f3f8ef; }
     .item-check {
       appearance:none; display:grid; place-items:center; width:26px; height:26px; flex:0 0 auto; margin:0;
-      border:2px solid #c8d0c2; border-radius:9px; background:#fff; cursor:pointer;
+      border:2px solid #c9d1c4; border-radius:9px; background:#fff; cursor:pointer;
     }
     .item-check:checked { border-color:var(--green); background:var(--green); }
-    .item-check:checked::after { content:"✓"; color:#fff; font-size:16px; font-weight:800; line-height:1; }
-    .item-name { flex:1; min-width:0; overflow-wrap:anywhere; font-size:15px; font-weight:700; }
-    .is-checked .item-name { color:#7e887b; text-decoration:line-through; }
-    .item-emoji { font-size:20px; }
+    .item-check:checked::after { content:"✓"; color:#fff; font-size:16px; font-weight:900; line-height:1; }
+    .item-emoji { display:grid; place-items:center; width:38px; height:38px; flex:0 0 auto; border-radius:13px; background:#f5f2e8; font-size:21px; }
+    .item-copy { display:grid; flex:1; min-width:0; gap:3px; }
+    .item-name { overflow-wrap:anywhere; font-size:14px; font-weight:780; }
+    .item-category { color:#8a9286; font-size:10px; font-weight:650; }
+    .is-checked .item-name { color:#849080; text-decoration:line-through; }
     .remove-button {
-      display:grid; place-items:center; width:36px; height:36px; flex:0 0 auto; border:0; border-radius:11px;
-      background:transparent; color:#8c9588; cursor:pointer; font-size:20px;
+      display:grid; place-items:center; width:34px; height:34px; flex:0 0 auto; border:0; border-radius:11px;
+      background:transparent; color:#929a8f; cursor:pointer; font-size:19px;
     }
-    .remove-button:hover { background:#f8eae2; color:#a64f43; }
+    .remove-button:hover { background:#fff0eb; color:#b65b4c; }
     .empty-state {
-      padding:23px 15px; border:1px dashed #d6ddcf; border-radius:16px; background:rgba(255,254,250,.56);
-      color:var(--muted); font-size:14px; line-height:1.5; text-align:center;
+      padding:22px 17px; border:1px dashed #d9e0d2; border-radius:17px; background:rgba(255,254,250,.64);
+      color:#788276; font-size:13px; line-height:1.55; text-align:center;
     }
-    .add-card { margin-top:17px; padding:16px; border:1px solid #e7e5d8; border-radius:19px; background:rgba(255,254,250,.76); }
-    .add-title { margin:0 0 11px; font-size:14px; font-weight:800; }
-    .add-fields { display:grid; grid-template-columns:minmax(0,1fr) 128px; gap:8px; }
-    #new-item, #new-category {
-      width:100%; min-width:0; min-height:46px; padding:0 12px; border:1px solid #dfe3d8; border-radius:12px;
-      background:#fffefa; color:var(--ink); font:inherit; font-size:14px;
+    .empty-emoji { display:block; margin-bottom:5px; font-size:25px; }
+    .add-card {
+      margin-top:19px; padding:16px; border:1px solid #ece7da; border-radius:21px;
+      background:linear-gradient(140deg,rgba(255,254,250,.97),rgba(255,247,233,.88)); box-shadow:0 7px 20px rgba(64,68,45,.04);
     }
-    #new-item::placeholder { color:#9aa293; }
+    .add-heading { display:flex; align-items:center; gap:9px; margin-bottom:12px; }
+    .add-heading-emoji { display:grid; place-items:center; width:35px; height:35px; border-radius:12px; background:#ffedd9; font-size:19px; }
+    .add-title { margin:0; font-size:15px; font-weight:850; }
+    .add-subtitle { margin:3px 0 0; color:var(--muted); font-size:11px; }
+    .add-fields { display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:8px; }
+    #new-item,#new-category,#ideas-search,#ideas-category {
+      width:100%; min-width:0; min-height:46px; padding:0 12px; border:1px solid #e0e3d8; border-radius:13px;
+      background:#fffefa; color:var(--ink); font-size:13px;
+    }
+    #new-item::placeholder,#ideas-search::placeholder { color:#9aa294; }
     #add-button {
-      width:100%; min-height:46px; margin-top:8px; border:0; border-radius:13px; background:#e99c49;
-      color:#352d1d; cursor:pointer; font:inherit; font-size:14px; font-weight:800;
+      width:100%; min-height:46px; margin-top:9px; border:0; border-radius:14px; background:#e9a057; color:#3e3422;
+      cursor:pointer; font-size:13px; font-weight:850; box-shadow:0 4px 10px rgba(218,141,61,.16); transition:transform .15s ease,filter .15s ease;
     }
+    #add-button:hover { filter:brightness(1.03); }
     #add-button:active { transform:scale(.99); }
-    #form-message { min-height:17px; margin:7px 2px 0; color:#a64f43; font-size:12px; }
-    .privacy-note { margin:14px 6px 0; color:#818a7b; font-size:11px; line-height:1.45; text-align:center; }
-    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-    button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #a9c59e; outline-offset:2px; }
-    @media (max-width:360px) {
-      body { padding-right:12px; padding-left:12px; }
-      .filters { margin-right:-12px; margin-left:-12px; padding-right:12px; padding-left:12px; }
-      .add-fields { grid-template-columns:minmax(0,1fr) 116px; }
-      .add-card { padding:13px; }
+    .ideas-card {
+      margin-top:13px; overflow:hidden; border:1px solid #e5e9dd; border-radius:20px;
+      background:rgba(255,254,250,.83); box-shadow:0 5px 16px rgba(49,67,48,.035);
     }
+    .ideas-card summary { display:flex; align-items:center; gap:11px; min-height:75px; padding:13px 15px; cursor:pointer; list-style:none; }
+    .ideas-card summary::-webkit-details-marker { display:none; }
+    .ideas-card summary::marker { content:""; }
+    .summary-icon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 auto; border-radius:15px; background:#f1edda; font-size:22px; }
+    .summary-copy { display:grid; flex:1; gap:4px; }
+    .summary-copy strong { font-size:14px; font-weight:850; }
+    .summary-copy small { color:var(--muted); font-size:11px; }
+    .summary-chevron { color:#72816d; font-size:20px; transition:transform .2s ease; }
+    .ideas-card[open] .summary-chevron { transform:rotate(180deg); }
+    .ideas-content { padding:0 14px 15px; }
+    .ideas-intro { margin:0 0 11px; color:#798174; font-size:12px; line-height:1.45; }
+    .idea-controls { display:grid; grid-template-columns:minmax(0,1fr) 145px; gap:8px; margin-bottom:13px; }
+    .idea-group { margin-top:14px; }
+    .idea-group:first-child { margin-top:0; }
+    .idea-group-heading { display:flex; align-items:center; gap:7px; margin:0 0 8px 2px; color:#52634f; font-size:12px; font-weight:850; }
+    .idea-group-heading small { color:#9aa093; font-size:10px; font-weight:650; }
+    .idea-grid { display:flex; flex-wrap:wrap; gap:7px; }
+    .idea-chip {
+      display:flex; align-items:center; gap:6px; min-height:36px; padding:0 10px; border:1px solid #e8e9df;
+      border-radius:12px; background:#fffefa; color:#49574b; cursor:pointer; font-size:11px; font-weight:700;
+      transition:background .15s ease,border-color .15s ease,transform .15s ease;
+    }
+    .idea-chip:hover:not(:disabled) { border-color:#b9d1b3; background:#f3f8ef; }
+    .idea-chip:active:not(:disabled) { transform:scale(.97); }
+    .idea-chip:disabled { background:#f1f5ee; color:#778472; cursor:default; }
+    .idea-emoji { font-size:15px; }
+    .idea-plus { margin-left:2px; color:#9b7442; font-size:13px; font-weight:900; }
+    .idea-chip:disabled .idea-plus { color:var(--green); }
+    .ideas-empty { padding:13px; border-radius:13px; background:#f7f6ef; color:var(--muted); font-size:12px; text-align:center; }
+    .idea-footnote { margin:13px 2px 0; color:#8b9388; font-size:10px; line-height:1.45; }
+    .privacy-note { margin:13px 6px 0; color:#869083; font-size:10px; line-height:1.45; text-align:center; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    #toast {
+      position:fixed; z-index:5; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); width:max-content; max-width:calc(100% - 32px);
+      padding:12px 16px; border:1px solid rgba(255,255,255,.72); border-radius:14px; background:#2e6444; color:#fff;
+      box-shadow:0 10px 28px rgba(29,53,35,.23); opacity:0; pointer-events:none; transform:translate(-50%,14px);
+      transition:opacity .2s ease,transform .2s ease; font-size:13px; font-weight:750; text-align:center;
+    }
+    #toast.show { opacity:1; transform:translate(-50%,0); }
+    #toast.info { background:#596856; }
+        .topline { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+    .theme-toggle {
+      display:grid; place-items:center; width:39px; height:39px; flex:0 0 auto; margin-left:auto;
+      border:1px solid #e0e7d8; border-radius:14px; background:#edf4e9; color:#3e6748; cursor:pointer;
+      font-size:19px; transition:transform .15s ease;
+    }
+    .theme-toggle:active { transform:scale(.94); }
+    .item-actions { display:flex; align-items:center; gap:2px; flex:0 0 auto; }
+    .edit-button { color:#71826d; font-size:17px; }
+    .inline-edit { width:100%; min-width:0; height:39px; padding:0 9px; border:1px solid #bed3b4; border-radius:10px; background:#fff; color:var(--ink); font-size:14px; }
+    .inline-edit-action { display:grid; place-items:center; width:32px; height:34px; border:0; border-radius:10px; background:#edf4e9; color:#34694a; cursor:pointer; font-size:16px; }
+    .inline-edit-action.cancel { background:#f7eeea; color:#9b5b4e; }
+    .history-card {
+      margin-top:14px; overflow:hidden; border:1px solid #e5e9dd; border-radius:20px;
+      background:rgba(255,254,250,.84); box-shadow:0 5px 16px rgba(49,67,48,.035);
+    }
+    .history-card summary { display:flex; align-items:center; gap:11px; min-height:72px; padding:13px 15px; cursor:pointer; list-style:none; }
+    .history-card summary::-webkit-details-marker { display:none; }
+    .history-card summary::marker { content:""; }
+    .history-icon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 auto; border-radius:15px; background:#e9f1e4; font-size:21px; }
+    .history-summary { display:grid; flex:1; gap:4px; }
+    .history-summary strong { font-size:14px; font-weight:850; }
+    .history-summary small { color:var(--muted); font-size:11px; }
+    .history-chevron { color:#72816d; font-size:20px; transition:transform .2s ease; }
+    .history-card[open] .history-chevron { transform:rotate(180deg); }
+    .history-content { display:grid; gap:12px; padding:0 13px 14px; }
+    .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .stat-card { display:grid; gap:4px; padding:12px; border:1px solid #e7e9df; border-radius:15px; background:#f8f8f1; }
+    .stat-card span { color:#74806f; font-size:10px; font-weight:750; }
+    .stat-card strong { color:#356649; font-size:22px; line-height:1.05; }
+    .stat-card small { color:#899184; font-size:9px; line-height:1.35; }
+    .calendar-card { padding:12px; border:1px solid #e7e9df; border-radius:16px; background:#fffefa; }
+    .calendar-heading { display:grid; grid-template-columns:36px 1fr 36px; align-items:center; margin-bottom:9px; text-align:center; }
+    .calendar-heading strong { font-size:13px; font-weight:850; text-transform:capitalize; }
+    .month-nav { width:32px; height:32px; border:1px solid #e7e9df; border-radius:10px; background:#f8f8f1; color:#52654f; cursor:pointer; font-size:20px; line-height:1; }
+    .month-nav:disabled { opacity:.35; cursor:default; }
+    .calendar-weekdays,.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
+    .calendar-weekdays { margin-bottom:4px; color:#8a9486; font-size:9px; font-weight:800; }
+    .calendar-day,.calendar-blank { display:grid; place-items:center; width:100%; aspect-ratio:1; min-height:30px; }
+    .calendar-day { position:relative; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--ink); cursor:pointer; font-size:11px; }
+    .calendar-day:disabled { color:#b8beb4; cursor:default; }
+    .calendar-day.has-record { border-color:#dbe8d6; background:#edf5e9; }
+    .calendar-day.partial-record { border-color:#f1dfbb; background:#fff4df; }
+    .calendar-day.is-complete { border-color:#4f8058; background:#4f8058; color:white; font-weight:850; }
+    .calendar-day.is-today:not(.is-complete) { box-shadow:inset 0 0 0 1px #6e9570; font-weight:850; }
+    .calendar-day.is-selected { outline:2px solid #e7a057; outline-offset:1px; }
+    .calendar-legend { margin:9px 1px 0; color:#899184; font-size:9px; }
+    .calendar-legend span { color:#5b8b5e; }
+    .day-details { min-height:28px; padding:11px 12px; border-radius:14px; background:#f5f6ef; }
+    .day-detail-heading { margin:0 0 4px; font-size:12px; font-weight:850; }
+    .day-detail-summary { margin:0; color:#768173; font-size:11px; }
+    .day-detail-list { display:grid; gap:5px; margin:9px 0 0; padding:0; list-style:none; }
+    .day-detail-list li { display:flex; gap:7px; color:#536050; font-size:11px; }
+    .day-detail-list li.done { color:#72846f; }
+    .day-detail-mark { width:15px; flex:0 0 auto; color:#4d8053; font-weight:850; }
+    body[data-theme="dark"] {
+      color-scheme:dark;
+      --ink:#eef2e8; --muted:#a5b09f; --green:#9dc89e; --green-dark:#c6e1bb;
+      --paper:#222b24; --line:#39443a; --cream:#171d19; --mint:#27342a; --peach:#382e28;
+      background:radial-gradient(ellipse at 2% 2%,rgba(124,83,56,.19),transparent 28%),
+        radial-gradient(ellipse at 100% 24%,rgba(73,104,69,.19),transparent 29%),var(--cream);
+      color:var(--ink);
+    }
+    body[data-theme="dark"] h1 { color:#e7f0dc; }
+    body[data-theme="dark"] .intro,body[data-theme="dark"] .date { color:#aab5a5; }
+    body[data-theme="dark"] .brand-mark { border-color:#39443a; background:linear-gradient(145deg,#29342a,#202a22); }
+    body[data-theme="dark"] .theme-toggle { border-color:#485749; background:#29372c; color:#f2d48a; }
+    body[data-theme="dark"] .filter { border-color:#3a463a; background:#202820; color:#b7c1b2; }
+    body[data-theme="dark"] .filter[aria-pressed="true"] { border-color:#82ad83; background:#41684a; color:white; }
+    body[data-theme="dark"] .item,body[data-theme="dark"] .ideas-card,body[data-theme="dark"] .history-card,
+    body[data-theme="dark"] .category-manager,body[data-theme="dark"] .calendar-card { border-color:#39443a; background:#202820; }
+    body[data-theme="dark"] .item.is-checked { border-color:#49624a; background:#263429; }
+    body[data-theme="dark"] .item-emoji,body[data-theme="dark"] .summary-icon,body[data-theme="dark"] .history-icon { background:#30392d; }
+    body[data-theme="dark"] .item-category,body[data-theme="dark"] .helper,body[data-theme="dark"] .ideas-intro,
+    body[data-theme="dark"] .manager-note,body[data-theme="dark"] .privacy-note { color:#9da99a; }
+    body[data-theme="dark"] .remove-button { color:#a8b2a4; }
+    body[data-theme="dark"] .add-card { border-color:#484238; background:linear-gradient(140deg,#252b24,#30291f); }
+    body[data-theme="dark"] .add-heading-emoji { background:#44382b; }
+    body[data-theme="dark"] #new-item,body[data-theme="dark"] #new-category,body[data-theme="dark"] #ideas-search,
+    body[data-theme="dark"] #ideas-category,body[data-theme="dark"] .category-edit-row input,
+    body[data-theme="dark"] #new-category-emoji,body[data-theme="dark"] #new-category-name,
+    body[data-theme="dark"] .inline-edit { border-color:#455144; background:#1b231d; color:#eef2e8; }
+    body[data-theme="dark"] .idea-chip { border-color:#3c473c; background:#252e26; color:#d5ddcf; }
+    body[data-theme="dark"] .idea-chip:disabled { background:#303a2f; color:#a8b49f; }
+    body[data-theme="dark"] .ideas-empty,body[data-theme="dark"] .day-details { background:#29332a; color:#aab6a7; }
+    body[data-theme="dark"] .stat-card { border-color:#39443a; background:#29332a; }
+    body[data-theme="dark"] .stat-card span,body[data-theme="dark"] .stat-card small,
+    body[data-theme="dark"] .calendar-legend,body[data-theme="dark"] .calendar-weekdays { color:#a1ad9c; }
+    body[data-theme="dark"] .stat-card strong { color:#b8ddb2; }
+    body[data-theme="dark"] .month-nav { border-color:#445144; background:#29332a; color:#d3e2cc; }
+    body[data-theme="dark"] .calendar-day { color:#e7ede2; }
+    body[data-theme="dark"] .calendar-day:disabled { color:#596458; }
+    body[data-theme="dark"] .calendar-day.has-record { border-color:#425842; background:#2c3c2c; }
+    body[data-theme="dark"] .calendar-day.partial-record { border-color:#645437; background:#413823; }
+    body[data-theme="dark"] .calendar-day.is-complete { border-color:#56845b; background:#56845b; color:#fff; }
+    body[data-theme="dark"] .day-detail-heading { color:#e4ecdf; }
+    body[data-theme="dark"] .day-detail-summary,body[data-theme="dark"] .day-detail-list li { color:#bac5b5; }
+    body[data-theme="dark"] .manage-button { border-color:#465343; background:#29372b; color:#c8dfc0; }
+    body[data-theme="dark"] .category-delete { background:#43312d; color:#e8a297; }
+    body[data-theme="dark"] #new-category-button { color:#342c1d; }
+    body[data-theme="dark"] .empty-state { border-color:#3f4b3e; background:#202820; color:#aab5a5; }
+
+@media (max-width:390px) {
+      body { padding-right:13px; padding-left:13px; }
+      .filters { margin-right:-13px; margin-left:-13px; padding-right:13px; padding-left:13px; }
+      .add-fields { grid-template-columns:minmax(0,1fr) 132px; }
+      .idea-controls { grid-template-columns:minmax(0,1fr) 128px; }
+      .add-card { padding:14px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; } }
   </style>
 </head>
-<body>
+<body data-theme="light">
   <main>
-    <div class="topline">
-      <div class="brand-mark" aria-hidden="true">🍏</div>
-      <div>
-        <p class="eyebrow">Ein kleiner Plan für dich</p>
-        <p class="date" id="today"></p>
+    <header class="page-header">
+      <div class="topline">
+        <div class="brand-mark" aria-hidden="true">🍓</div>
+        <div><p class="eyebrow">Dein kleiner Alltagsplan</p><p class="date" id="today"></p></div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Zum Dunkelmodus wechseln" title="Darstellung wechseln">☾</button>
       </div>
-    </div>
-
-    <h1>Meine Tagesliste</h1>
-    <p class="intro">Dinge, an die du heute denken möchtest. Ein Häkchen nach dem anderen.</p>
+      <div class="title-row">
+        <div><h1>Meine Tagesliste</h1><p class="intro">Kleine Dinge, an die du heute denken möchtest. Such dir aus, was auf deiner Liste stehen soll.</p></div>
+        <div class="fruit-doodle" aria-hidden="true">🍋</div>
+      </div>
+    </header>
 
     <section class="progress-card" aria-label="Heutiger Fortschritt">
-      <div class="progress-copy">
-        <p class="progress-title" id="progress-title">Dein Tag, dein Tempo</p>
-        <p class="progress-subtitle">Deine Häkchen starten morgen neu</p>
+      <div class="progress-top">
+        <div><p class="progress-title" id="progress-title">Dein Tag, dein Tempo</p><p class="progress-subtitle" id="progress-subtitle">Deine Häkchen starten morgen neu</p></div>
+        <div class="score-bubble" aria-live="polite"><strong id="score">0/0</strong><span>abgehakt</span></div>
       </div>
-      <div class="progress-number" id="score" aria-live="polite">0/0</div>
+      <div class="progress-track" role="progressbar" aria-label="Tagesfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div>
     </section>
-    <div class="progress-track" role="progressbar" aria-label="Tagesfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="progress-fill"></div>
-    </div>
 
-    <h2 class="section-title">Kategorien</h2>
-    <div class="filters" id="filters" aria-label="Liste nach Kategorie filtern"></div>
-    <ul id="items"></ul>
+    <section aria-labelledby="list-title">
+      <div class="section-heading">
+        <div class="heading-main"><h2 id="list-title">Auf deiner Liste</h2><span class="helper" id="list-count">0 Zutaten</span></div>
+        <button id="manage-categories-button" class="manage-button" type="button" aria-expanded="false" aria-controls="category-manager">🎨 Kategorien anpassen</button>
+      </div>
+      <section id="category-manager" class="category-manager" aria-label="Kategorien verwalten" hidden>
+        <h3 class="manager-heading">Mach die Liste zu deiner</h3>
+        <p class="manager-note">Benenne Kategorien um, ändere ihre Emojis oder füge deine eigenen hinzu.</p>
+        <div id="category-editor"></div>
+        <form id="category-form" class="new-category-form">
+          <div class="new-category-fields">
+            <label class="sr-only" for="new-category-emoji">Emoji für die neue Kategorie</label>
+            <input id="new-category-emoji" type="text" maxlength="8" value="✨" aria-label="Emoji für die neue Kategorie">
+            <label class="sr-only" for="new-category-name">Name der neuen Kategorie</label>
+            <input id="new-category-name" type="text" maxlength="28" placeholder="Zum Beispiel: Frühstück">
+          </div>
+          <button id="new-category-button" type="submit">＋ Eigene Kategorie hinzufügen</button>
+        </form>
+      </section>
+      <div class="filters" id="filters" aria-label="Liste nach Kategorie filtern"></div>
+      <ul id="items"></ul>
+    </section>
 
     <section class="add-card" aria-labelledby="add-title">
-      <h2 class="add-title" id="add-title">Etwas hinzufügen</h2>
+      <div class="add-heading">
+        <span class="add-heading-emoji" aria-hidden="true">✍️</span>
+        <div><h2 class="add-title" id="add-title">Etwas Eigenes hinzufügen</h2><p class="add-subtitle">Du kannst jeden Namen eintragen.</p></div>
+      </div>
       <form id="add-form">
         <div class="add-fields">
-          <label class="sr-only" for="new-item">Was möchtest du dir merken?</label>
-          <input id="new-item" type="text" maxlength="70" placeholder="Zum Beispiel: Mandeln" autocomplete="off">
+          <label class="sr-only" for="new-item">Essen oder Zutat</label>
+          <input id="new-item" type="text" maxlength="70" placeholder="Zum Beispiel: Haferflocken" autocomplete="off">
           <label class="sr-only" for="new-category">Kategorie</label>
           <select id="new-category"></select>
         </div>
-        <button id="add-button" type="submit">＋ Zur Liste hinzufügen</button>
-        <p id="form-message" aria-live="polite"></p>
+        <button id="add-button" type="submit">＋ Zur Tagesliste hinzufügen</button>
       </form>
     </section>
 
+    <details class="ideas-card" id="ideas-panel">
+      <summary>
+        <span class="summary-icon" aria-hidden="true">🧺</span>
+        <span class="summary-copy"><strong>Ideen zum Stöbern</strong><small id="ideas-count">Viele Zutaten zum Aussuchen</small></span>
+        <span class="summary-chevron" aria-hidden="true">⌄</span>
+      </summary>
+      <div class="ideas-content">
+        <p class="ideas-intro">Tippe eine Zutat an, um sie direkt auf deine Tagesliste zu setzen. Über die Suche findest du schnell, was du meinst.</p>
+        <div class="idea-controls">
+          <label class="sr-only" for="ideas-search">Zutaten suchen</label>
+          <input id="ideas-search" type="search" placeholder="🔎  Zutat suchen" autocomplete="off">
+          <label class="sr-only" for="ideas-category">Ideen-Kategorie</label>
+          <select id="ideas-category"></select>
+        </div>
+        <div id="ideas-list"></div>
+        <p class="idea-footnote">Die Vorschläge sind nur Ideen. Du kannst jederzeit eigene Zutaten eintragen.</p>
+      </div>
+    </details>
+
+    <details class="history-card" id="history-panel">
+      <summary>
+        <span class="history-icon" aria-hidden="true">📅</span>
+        <span class="history-summary"><strong>Kalender & Verlauf</strong><small>Deine Woche, dein Monat und frühere Tage</small></span>
+        <span class="history-chevron" aria-hidden="true">⌄</span>
+      </summary>
+      <div class="history-content">
+        <div class="stats-grid">
+          <div class="stat-card"><span>Diese Woche</span><strong id="week-rate">—</strong><small id="week-meta">Noch keine Tagesdaten</small></div>
+          <div class="stat-card"><span>Dieser Monat</span><strong id="month-rate">—</strong><small id="month-meta">Noch keine Tagesdaten</small></div>
+        </div>
+        <div class="calendar-card">
+          <div class="calendar-heading">
+            <button id="previous-month" class="month-nav" type="button" aria-label="Vorheriger Monat">‹</button>
+            <strong id="calendar-month"></strong>
+            <button id="next-month" class="month-nav" type="button" aria-label="Nächster Monat">›</button>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+          <div id="calendar-grid" class="calendar-grid" role="group" aria-label="Tageskalender"></div>
+          <p class="calendar-legend"><span>●</span> Eintrag gespeichert · Tippe einen Tag für die Details an</p>
+        </div>
+        <div id="day-details" class="day-details" aria-live="polite"></div>
+      </div>
+    </details>
     <p class="privacy-note">Deine Liste wird nur in diesem Browser auf diesem Gerät gespeichert.</p>
   </main>
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
       "use strict";
       var ITEMS_KEY = "meine-tagesliste-items-v1";
       var DAY_KEY = "meine-tagesliste-heute-v1";
-      var categories = [
-        { id: "all", name: "Alle", emoji: "✨" },
-        { id: "fruit", name: "Obst", emoji: "🍎" },
-        { id: "vegetables", name: "Gemüse", emoji: "🥕" },
-        { id: "nuts", name: "Nüsse & Kerne", emoji: "🥜" },
-        { id: "drinks", name: "Getränke", emoji: "💧" },
-        { id: "other", name: "Sonstiges", emoji: "🌟" }
+      var HISTORY_KEY = "meine-tagesliste-history-v1";
+      var THEME_KEY = "meine-tagesliste-theme-v1";
+      var CATEGORIES_KEY = "meine-tagesliste-categories-v1";
+      var defaultCategories = [
+        {id:"all",name:"Alle",emoji:"✨"},{id:"fruit",name:"Obst",emoji:"🍎"},
+        {id:"vegetables",name:"Gemüse",emoji:"🥕"},{id:"nuts",name:"Nüsse & Kerne",emoji:"🥜"},
+        {id:"grains",name:"Getreide",emoji:"🌾"},{id:"legumes",name:"Hülsenfrüchte",emoji:"🫘"},
+        {id:"dairy",name:"Milch & Alternativen",emoji:"🥛"},{id:"protein",name:"Eiweißquellen",emoji:"🥚"},
+        {id:"drinks",name:"Getränke",emoji:"🫗"},{id:"pantry",name:"Vorrat & Extras",emoji:"🫒"},
+        {id:"other",name:"Sonstiges",emoji:"🌟"}
       ];
-      var items = loadItems();
-      var currentDate = localDateKey(new Date());
-      var checked = loadChecked(currentDate);
-      var activeCategory = "all";
-      var listElement = document.getElementById("items");
-      var filterElement = document.getElementById("filters");
-      var scoreElement = document.getElementById("score");
-      var progressTitle = document.getElementById("progress-title");
-      var dateElement = document.getElementById("today");
-      var progressTrack = document.querySelector(".progress-track");
-      var progressFill = document.querySelector(".progress-fill");
-      var form = document.getElementById("add-form");
-      var input = document.getElementById("new-item");
-      var categorySelect = document.getElementById("new-category");
-      var message = document.getElementById("form-message");
+      var categories = loadCategories();
+      var ideas = [
+        ["Äpfel","fruit","🍎"],["Birnen","fruit","🍐"],["Bananen","fruit","🍌"],["Orangen","fruit","🍊"],["Mandarinen","fruit","🍊"],["Trauben","fruit","🍇"],["Erdbeeren","fruit","🍓"],["Himbeeren","fruit","🍓"],["Blaubeeren","fruit","🫐"],["Brombeeren","fruit","🫐"],["Kirschen","fruit","🍒"],["Kiwi","fruit","🥝"],["Mango","fruit","🥭"],["Ananas","fruit","🍍"],["Pfirsiche","fruit","🍑"],["Wassermelone","fruit","🍉"],["Pflaumen","fruit","🟣"],["Avocado","fruit","🥑"],["Zitronen","fruit","🍋"],
+        ["Karotten","vegetables","🥕"],["Gurke","vegetables","🥒"],["Tomaten","vegetables","🍅"],["Paprika","vegetables","🫑"],["Brokkoli","vegetables","🥦"],["Spinat","vegetables","🥬"],["Blattsalat","vegetables","🥬"],["Zucchini","vegetables","🥒"],["Aubergine","vegetables","🍆"],["Blumenkohl","vegetables","🥦"],["Champignons","vegetables","🍄"],["Mais","vegetables","🌽"],["Erbsen","vegetables","🫛"],["Kartoffeln","vegetables","🥔"],["Süßkartoffeln","vegetables","🍠"],["Kürbis","vegetables","🎃"],["Zwiebeln","vegetables","🧅"],["Knoblauch","vegetables","🧄"],["Rote Bete","vegetables","🟣"],["Radieschen","vegetables","🌶️"],["Sellerie","vegetables","🥬"],["Spargel","vegetables","🌱"],["Kohl","vegetables","🥬"],
+        ["Mandeln","nuts","🥜"],["Walnüsse","nuts","🌰"],["Haselnüsse","nuts","🌰"],["Cashews","nuts","🥜"],["Pistazien","nuts","💚"],["Erdnüsse","nuts","🥜"],["Pekannüsse","nuts","🌰"],["Paranüsse","nuts","🌰"],["Sonnenblumenkerne","nuts","🌻"],["Kürbiskerne","nuts","🎃"],["Chiasamen","nuts","⚫"],["Leinsamen","nuts","🌾"],["Sesam","nuts","⚪"],["Mohn","nuts","⚫"],["Tahini","nuts","🫙"],
+        ["Haferflocken","grains","🥣"],["Vollkornbrot","grains","🍞"],["Roggenbrot","grains","🍞"],["Reis","grains","🍚"],["Nudeln","grains","🍝"],["Couscous","grains","🥣"],["Quinoa","grains","🌾"],["Hirse","grains","🌾"],["Bulgur","grains","🥣"],["Müsli","grains","🥣"],["Cornflakes","grains","🥣"],["Knäckebrot","grains","🍞"],["Wraps","grains","🌯"],["Grieß","grains","🥣"],["Gerste","grains","🌾"],
+        ["Kichererbsen","legumes","🫘"],["Linsen","legumes","🫘"],["Rote Linsen","legumes","🫘"],["Kidneybohnen","legumes","🫘"],["Weiße Bohnen","legumes","🫘"],["Schwarze Bohnen","legumes","🫘"],["Grüne Erbsen","legumes","🫛"],["Edamame","legumes","🫛"],["Tofu","legumes","🧊"],["Tempeh","legumes","🫘"],["Hummus","legumes","🫙"],
+        ["Milch","dairy","🥛"],["Naturjoghurt","dairy","🥣"],["Griechischer Joghurt","dairy","🥣"],["Quark","dairy","🥣"],["Skyr","dairy","🥣"],["Käse","dairy","🧀"],["Hüttenkäse","dairy","🧀"],["Kefir","dairy","🥛"],["Butter","dairy","🧈"],["Haferdrink","dairy","🥛"],["Sojajoghurt","dairy","🥣"],
+        ["Eier","protein","🥚"],["Hähnchen","protein","🍗"],["Pute","protein","🍗"],["Lachs","protein","🐟"],["Fisch","protein","🐟"],["Thunfisch","protein","🐟"],["Rindfleisch","protein","🍲"],["Garnelen","protein","🦐"],["Tofu","protein","🧊"],["Seitan","protein","🍽️"],
+        ["Wasser","drinks","💧"],["Sprudelwasser","drinks","🫧"],["Kräutertee","drinks","🍵"],["Früchtetee","drinks","🫖"],["Grüner Tee","drinks","🍵"],["Schwarzer Tee","drinks","☕"],["Kakao","drinks","🍫"],["Smoothie","drinks","🥤"],["Orangensaft","drinks","🧃"],["Apfelschorle","drinks","🍏"],["Kokoswasser","drinks","🥥"],["Brühe","drinks","🍵"],
+        ["Olivenöl","pantry","🫒"],["Rapsöl","pantry","🫙"],["Honig","pantry","🍯"],["Ahornsirup","pantry","🍁"],["Datteln","pantry","🌴"],["Rosinen","pantry","🍇"],["Oliven","pantry","🫒"],["Tomatensauce","pantry","🍅"],["Erdnussmus","pantry","🥜"],["Mandelmus","pantry","🥜"],["Marmelade","pantry","🍓"],["Dunkle Schokolade","pantry","🍫"],["Basilikum","pantry","🌿"],["Petersilie","pantry","🌿"],["Zimt","pantry","🟤"],["Essig","pantry","🫙"],["Gewürze","pantry","🧂"],["Kräuter","pantry","🌿"]
+      ].map(function (entry) { return {name:entry[0],category:entry[1],emoji:entry[2]}; });
+
+      var history=loadHistory();
+      var items=loadItems(), currentDate=localDateKey(new Date()), checked=loadChecked(currentDate), activeCategory="all";
+      var selectedHistoryDate=currentDate, calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+      var listElement=document.getElementById("items"), filterElement=document.getElementById("filters");
+      var scoreElement=document.getElementById("score"), progressTitle=document.getElementById("progress-title");
+      var progressSubtitle=document.getElementById("progress-subtitle"), listCount=document.getElementById("list-count");
+      var dateElement=document.getElementById("today"), progressTrack=document.querySelector(".progress-track");
+      var progressFill=document.querySelector(".progress-fill"), form=document.getElementById("add-form");
+      var input=document.getElementById("new-item"), categorySelect=document.getElementById("new-category");
+      var ideasSearch=document.getElementById("ideas-search"), ideasCategory=document.getElementById("ideas-category");
+      var ideasList=document.getElementById("ideas-list"), ideasPanel=document.getElementById("ideas-panel");
+      var toast=document.getElementById("toast"), toastTimer;
+      var themeButton=document.getElementById("theme-toggle");
+      var historyPanel=document.getElementById("history-panel");
+      var weekRate=document.getElementById("week-rate"), weekMeta=document.getElementById("week-meta");
+      var monthRate=document.getElementById("month-rate"), monthMeta=document.getElementById("month-meta");
+      var calendarGrid=document.getElementById("calendar-grid"), calendarMonth=document.getElementById("calendar-month");
+      var previousMonthButton=document.getElementById("previous-month"), nextMonthButton=document.getElementById("next-month");
+      var dayDetails=document.getElementById("day-details");
+      var categoryManager=document.getElementById("category-manager");
+      var manageCategoriesButton=document.getElementById("manage-categories-button");
+      var categoryEditor=document.getElementById("category-editor");
+      var categoryForm=document.getElementById("category-form");
+      var newCategoryEmoji=document.getElementById("new-category-emoji");
+      var newCategoryName=document.getElementById("new-category-name");
 
       function localDateKey(date) {
-        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+        return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
       }
-      function makeId() {
-        return "item-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      function loadCategories() {
+        try {
+          var saved=JSON.parse(localStorage.getItem(CATEGORIES_KEY));
+          if (Array.isArray(saved)) {
+            var valid=saved.filter(function (category) {
+              return category && typeof category.id==="string" && category.id!=="all" &&
+                typeof category.name==="string" && category.name.trim();
+            }).map(function (category) {
+              return {id:category.id,name:category.name.trim(),emoji:typeof category.emoji==="string" && category.emoji.trim() ? category.emoji.trim() : "✨"};
+            });
+            if (valid.length) return [defaultCategories[0]].concat(valid);
+          }
+        } catch (error) {}
+        return defaultCategories.map(function (category) { return {id:category.id,name:category.name,emoji:category.emoji}; });
       }
+      function saveCategories() {
+        try { localStorage.setItem(CATEGORIES_KEY,JSON.stringify(categories.slice(1))); } catch (error) {}
+      }
+      function fallbackCategory(exceptId) {
+        return categories.find(function (category) { return category.id==="other" && category.id!==exceptId; }) ||
+          categories.find(function (category) { return category.id!=="all" && category.id!==exceptId; }) || categories[1];
+      }
+      function categoryExists(id) {
+        return categories.some(function (category) { return category.id===id && category.id!=="all"; });
+      }
+      function refreshCategoryUI(skipEditor) {
+        if (!categoryExists(activeCategory) && activeCategory!=="all") activeCategory="all";
+        renderFilters();
+        renderList();
+        fillCategorySelects();
+        if (!skipEditor) renderCategoryEditor();
+        if (ideasPanel.open) renderIdeas();
+      }
+      function fillCategorySelects() {
+        var oldAdd=categorySelect.value, oldIdeas=ideasCategory.value;
+        categorySelect.replaceChildren();
+        categories.slice(1).forEach(function (category) {
+          var option=document.createElement("option"); option.value=category.id;
+          option.textContent=category.emoji+" "+category.name; categorySelect.appendChild(option);
+        });
+        if (categoryExists(oldAdd)) categorySelect.value=oldAdd;
+        else categorySelect.value=fallbackCategory().id;
+        ideasCategory.replaceChildren();
+        var allOption=document.createElement("option"); allOption.value="all"; allOption.textContent="Alle Kategorien";
+        ideasCategory.appendChild(allOption);
+        categories.slice(1).forEach(function (category) {
+          var option=document.createElement("option"); option.value=category.id;
+          option.textContent=category.emoji+" "+category.name; ideasCategory.appendChild(option);
+        });
+        ideasCategory.value=oldIdeas==="all" || categoryExists(oldIdeas) ? oldIdeas : "all";
+      }
+      function renderCategoryEditor() {
+        categoryEditor.replaceChildren();
+        categories.slice(1).forEach(function (category) {
+          var row=document.createElement("div"); row.className="category-edit-row";
+          var emojiInput=document.createElement("input"); emojiInput.className="category-emoji-input";
+          emojiInput.type="text"; emojiInput.maxLength=8; emojiInput.value=category.emoji;
+          emojiInput.setAttribute("aria-label","Emoji für "+category.name);
+          emojiInput.addEventListener("change",function () {
+            category.emoji=emojiInput.value.trim() || "✨";
+            saveCategories(); refreshCategoryUI(true); showToast("Emoji geändert.");
+          });
+          var nameInput=document.createElement("input"); nameInput.type="text"; nameInput.maxLength=28;
+          nameInput.value=category.name; nameInput.setAttribute("aria-label","Name der Kategorie");
+          nameInput.addEventListener("change",function () {
+            var value=nameInput.value.trim();
+            var duplicate=categories.some(function (entry) {
+              return entry.id!==category.id && entry.name.toLocaleLowerCase("de-DE")===value.toLocaleLowerCase("de-DE");
+            });
+            if (!value || duplicate) {
+              nameInput.value=category.name;
+              showToast(duplicate ? "Diesen Kategorienamen gibt es schon." : "Der Kategoriename darf nicht leer sein.","info");
+              return;
+            }
+            category.name=value; saveCategories(); refreshCategoryUI(true); showToast("Kategorie umbenannt.");
+          });
+          var remove=document.createElement("button"); remove.className="category-delete"; remove.type="button";
+          remove.textContent="×"; remove.disabled=categories.length<=2;
+          remove.setAttribute("aria-label",category.name+" löschen");
+          remove.addEventListener("click",function () { deleteCategory(category.id); });
+          row.append(emojiInput,nameInput,remove); categoryEditor.appendChild(row);
+        });
+      }
+      function deleteCategory(id) {
+        if (categories.length<=2) { showToast("Lass mindestens eine Kategorie übrig.","info"); return; }
+        var removed=categories.find(function (category) { return category.id===id; });
+        var fallback=fallbackCategory(id);
+        var moved=0;
+        items.forEach(function (item) {
+          if (item.category===id) {
+            item.category=fallback.id;
+            if (item.emoji===removed.emoji) item.emoji=null;
+            moved++;
+          }
+        });
+        categories=categories.filter(function (category) { return category.id!==id; });
+        if (activeCategory===id) activeCategory="all";
+        saveCategories(); saveItems(); refreshCategoryUI();
+        showToast(moved ? moved+" Einträge zu "+fallback.name+" verschoben." : removed.name+" gelöscht.");
+      }
+      function makeId() { return "item-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+      function getCategory(id) { return categories.find(function (category) { return category.id===id; }) || categories[categories.length-1]; }
       function categoryForItem(item) {
-        if (item.category && categories.some(function (category) { return category.id === item.category; })) return item.category;
-        var name = item.name.toLocaleLowerCase("de-DE");
-        if (item.id === "nuts" || name.indexOf("nuss") >= 0 || name.indexOf("mandel") >= 0) return "nuts";
-        if (item.id === "apples" || name.indexOf("apfel") >= 0) return "fruit";
-        return "other";
+        if (item.category && categories.some(function (category) { return category.id===item.category && category.id!=="all"; })) return item.category;
+        var name=item.name.toLocaleLowerCase("de-DE");
+        if (item.id==="nuts" || name.indexOf("nuss")>=0 || name.indexOf("mandel")>=0) return "nuts";
+        if (item.id==="apples" || name.indexOf("apfel")>=0 || name.indexOf("beere")>=0) return "fruit";
+        return fallbackCategory().id;
       }
       function loadItems() {
         try {
-          var saved = JSON.parse(localStorage.getItem(ITEMS_KEY));
-          if (Array.isArray(saved)) {
-            return saved.filter(function (item) { return item && typeof item.id === "string" && typeof item.name === "string"; })
-              .map(function (item) { return { id:item.id, name:item.name, category:categoryForItem(item) }; });
+          var saved=JSON.parse(localStorage.getItem(ITEMS_KEY));
+          if (Array.isArray(saved)) return saved.filter(function (item) { return item && typeof item.id==="string" && typeof item.name==="string"; })
+            .map(function (item) {
+              var category=categoryForItem(item);
+              var matched=ideas.find(function (idea) { return idea.name.toLocaleLowerCase("de-DE")===item.name.toLocaleLowerCase("de-DE"); });
+              return {id:item.id,name:item.name,category:category,emoji:item.emoji || (matched && matched.emoji) || null};
+            });
+        } catch (error) {}
+        return [{id:"nuts",name:"Nüsse",category:"nuts",emoji:"🥜"},{id:"apples",name:"Äpfel",category:"fruit",emoji:"🍎"}];
+      }
+      function saveItems() { try { localStorage.setItem(ITEMS_KEY,JSON.stringify(items)); } catch (error) {} }
+      function loadHistory() {
+        var savedHistory={};
+        try {
+          var saved=JSON.parse(localStorage.getItem(HISTORY_KEY));
+          if (saved && typeof saved==="object" && !Array.isArray(saved)) savedHistory=saved;
+        } catch (error) {}
+        try {
+          var legacy=JSON.parse(localStorage.getItem(DAY_KEY));
+          if (legacy && legacy.date && legacy.checked && !savedHistory[legacy.date]) {
+            savedHistory[legacy.date]={checked:legacy.checked,total:null,completed:null,items:null};
           }
         } catch (error) {}
-        return [
-          { id:"nuts", name:"Nüsse", category:"nuts" },
-          { id:"apples", name:"Äpfel", category:"fruit" }
-        ];
+        return savedHistory;
       }
-      function saveItems() {
-        localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
-      }
-      function saveChecked(dateKey, value) {
-        localStorage.setItem(DAY_KEY, JSON.stringify({ date:dateKey, checked:value }));
-      }
+      function saveHistory() { try { localStorage.setItem(HISTORY_KEY,JSON.stringify(history)); } catch (error) {} }
       function loadChecked(dateKey) {
+        var record=history[dateKey];
+        if (record && record.checked && typeof record.checked==="object") return Object.assign({},record.checked);
         try {
-          var saved = JSON.parse(localStorage.getItem(DAY_KEY));
-          if (saved && saved.date === dateKey && saved.checked && typeof saved.checked === "object") return saved.checked;
+          var legacy=JSON.parse(localStorage.getItem(DAY_KEY));
+          if (legacy && legacy.date===dateKey && legacy.checked && typeof legacy.checked==="object") return Object.assign({},legacy.checked);
         } catch (error) {}
-        var fresh = {};
-        saveChecked(dateKey, fresh);
-        return fresh;
+        return {};
+      }
+      function saveToday() {
+        var snapshot=items.map(function (item) {
+          return {name:item.name,emoji:item.emoji || getCategory(item.category).emoji,category:getCategory(item.category).name,checked:Boolean(checked[item.id])};
+        });
+        var completed=snapshot.filter(function (item) { return item.checked; }).length;
+        history[currentDate]={checked:Object.assign({},checked),total:items.length,completed:completed,items:snapshot};
+        saveHistory();
+        try { localStorage.setItem(DAY_KEY,JSON.stringify({date:currentDate,checked:checked})); } catch (error) {}
+        if (historyPanel && historyPanel.open) renderHistory();
+      }
+      function loadTheme() {
+        try { return localStorage.getItem(THEME_KEY)==="dark" ? "dark" : "light"; } catch (error) { return "light"; }
+      }
+      function applyTheme(theme) {
+        var dark=theme==="dark";
+        document.body.setAttribute("data-theme",dark ? "dark" : "light");
+        themeButton.textContent=dark ? "☀" : "☾";
+        themeButton.setAttribute("aria-label",dark ? "Zum Hellmodus wechseln" : "Zum Dunkelmodus wechseln");
+        themeButton.setAttribute("aria-pressed",String(dark));
+        var meta=document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content",dark ? "#171d19" : "#f8f6ef");
+        try { localStorage.setItem(THEME_KEY,dark ? "dark" : "light"); } catch (error) {}
+      }
+      function dateFromKey(key) {
+        var parts=key.split("-").map(Number);
+        return new Date(parts[0],parts[1]-1,parts[2]);
+      }
+      function formatDate(key) {
+        return new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(dateFromKey(key));
+      }
+      function recordTotals(record) {
+        if (!record) return {total:0,completed:0};
+        var total=typeof record.total==="number" ? record.total : (Array.isArray(record.items) ? record.items.length : 0);
+        var completed=typeof record.completed==="number" ? record.completed :
+          (Array.isArray(record.items) ? record.items.filter(function (item) { return item.checked; }).length : 0);
+        return {total:total,completed:completed};
+      }
+      function periodStats(startKey,endKey) {
+        var total=0,completed=0,days=0;
+        Object.keys(history).forEach(function (key) {
+          if (key<startKey || key>endKey) return;
+          var values=recordTotals(history[key]);
+          if (values.total<=0) return;
+          total+=values.total; completed+=values.completed; days++;
+        });
+        return {total:total,completed:completed,days:days,rate:total ? Math.round(completed/total*100) : 0};
+      }
+      function renderPeriodStats() {
+        var now=new Date(), todayKey=localDateKey(now);
+        var weekStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+        weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+        var week=periodStats(localDateKey(weekStart),todayKey);
+        var month=periodStats(localDateKey(new Date(now.getFullYear(),now.getMonth(),1)),todayKey);
+        weekRate.textContent=week.days ? week.rate+"%" : "—";
+        monthRate.textContent=month.days ? month.rate+"%" : "—";
+        weekMeta.textContent=week.days ? week.days+" aktive "+(week.days===1 ? "Tag" : "Tage")+" · "+week.completed+"/"+week.total+" Häkchen" : "Noch keine Tagesdaten";
+        monthMeta.textContent=month.days ? month.days+" aktive "+(month.days===1 ? "Tag" : "Tage")+" · "+month.completed+"/"+month.total+" Häkchen" : "Noch keine Tagesdaten";
+      }
+      function renderCalendar() {
+        calendarMonth.textContent=new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(calendarCursor);
+        calendarGrid.replaceChildren();
+        var year=calendarCursor.getFullYear(), month=calendarCursor.getMonth();
+        var offset=(new Date(year,month,1).getDay()+6)%7;
+        for (var blank=0;blank<offset;blank++) {
+          var spacer=document.createElement("span"); spacer.className="calendar-blank"; spacer.setAttribute("aria-hidden","true"); calendarGrid.appendChild(spacer);
+        }
+        var daysInMonth=new Date(year,month+1,0).getDate(), todayKey=localDateKey(new Date());
+        for (var day=1;day<=daysInMonth;day++) {
+          var key=localDateKey(new Date(year,month,day)), record=history[key], values=recordTotals(record);
+          var button=document.createElement("button"); button.type="button"; button.className="calendar-day"; button.textContent=String(day);
+          if (record && values.total>0) {
+            button.classList.add("has-record");
+            if (values.completed===values.total) button.classList.add("is-complete");
+            else if (values.completed>0) button.classList.add("partial-record");
+          }
+          if (key===todayKey) button.classList.add("is-today");
+          if (key===selectedHistoryDate) button.classList.add("is-selected");
+          button.disabled=key>todayKey;
+          button.setAttribute("aria-label",formatDate(key)+(record && values.total>0 ? ", "+values.completed+" von "+values.total+" abgehakt" : ", keine gespeicherten Einträge"));
+          button.addEventListener("click",function (dateKey) {
+            return function () { selectedHistoryDate=dateKey; renderCalendar(); renderDayDetails(); };
+          }(key));
+          calendarGrid.appendChild(button);
+        }
+        var currentMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+        nextMonthButton.disabled=calendarCursor>=currentMonth;
+      }
+      function renderDayDetails() {
+        dayDetails.replaceChildren();
+        if (!selectedHistoryDate) {
+          var choose=document.createElement("p"); choose.className="day-detail-summary"; choose.textContent="Tippe im Kalender einen Tag an, um den Verlauf zu sehen."; dayDetails.appendChild(choose); return;
+        }
+        var record=history[selectedHistoryDate], values=recordTotals(record);
+        var heading=document.createElement("h3"); heading.className="day-detail-heading"; heading.textContent=formatDate(selectedHistoryDate); dayDetails.appendChild(heading);
+        if (!record || values.total===0) {
+          var none=document.createElement("p"); none.className="day-detail-summary"; none.textContent="Für diesen Tag gibt es noch keinen gespeicherten Verlauf."; dayDetails.appendChild(none); return;
+        }
+        var summary=document.createElement("p"); summary.className="day-detail-summary";
+        summary.textContent=values.completed+" von "+values.total+" Einträgen abgehakt"; dayDetails.appendChild(summary);
+        if (Array.isArray(record.items) && record.items.length) {
+          var list=document.createElement("ul"); list.className="day-detail-list";
+          record.items.forEach(function (item) {
+            var line=document.createElement("li"); if (item.checked) line.className="done";
+            var mark=document.createElement("span"); mark.className="day-detail-mark"; mark.textContent=item.checked ? "✓" : "·";
+            var text=document.createElement("span"); text.textContent=(item.emoji || "•")+" "+item.name;
+            line.append(mark,text); list.appendChild(line);
+          });
+          dayDetails.appendChild(list);
+        }
+      }
+      function renderHistory() {
+        renderPeriodStats(); renderCalendar(); renderDayDetails();
+      }
+      function showToast(text,type) {
+        toast.textContent=text; toast.className=type==="info" ? "show info" : "show";
+        window.clearTimeout(toastTimer); toastTimer=window.setTimeout(function () { toast.className=""; },2400);
       }
       function updateProgress() {
-        var complete = items.filter(function (item) { return Boolean(checked[item.id]); }).length;
-        var total = items.length;
-        var percentage = total ? Math.round(complete / total * 100) : 0;
-        scoreElement.textContent = complete + "/" + total;
-        progressFill.style.width = percentage + "%";
-        progressTrack.setAttribute("aria-valuenow", String(percentage));
-        progressTitle.textContent = total > 0 && complete === total ? "Alles abgehakt — super!" : "Dein Tag, dein Tempo";
+        var complete=items.filter(function (item) { return Boolean(checked[item.id]); }).length;
+        var total=items.length, percentage=total ? Math.round(complete/total*100) : 0;
+        scoreElement.textContent=complete+"/"+total; progressFill.style.width=percentage+"%";
+        progressTrack.setAttribute("aria-valuenow",String(percentage));
+        listCount.textContent=total+(total===1 ? " Zutat" : " Zutaten");
+        if (total===0) { progressTitle.textContent="Deine Liste wartet auf dich"; progressSubtitle.textContent="Füge hinzu, woran du denken möchtest"; }
+        else if (complete===total) { progressTitle.textContent="Alles abgehakt — schön gemacht!"; progressSubtitle.textContent="Du hast alles auf deiner Liste erledigt"; }
+        else { progressTitle.textContent="Dein Tag, dein Tempo"; progressSubtitle.textContent="Deine Häkchen starten morgen neu"; }
       }
       function renderFilters() {
         filterElement.replaceChildren();
         categories.forEach(function (category) {
-          var button = document.createElement("button");
-          button.className = "filter";
-          button.type = "button";
-          button.textContent = category.emoji + " " + category.name;
-          button.setAttribute("aria-pressed", String(activeCategory === category.id));
-          button.addEventListener("click", function () {
-            activeCategory = category.id;
-            render();
-          });
+          var button=document.createElement("button"); button.className="filter"; button.type="button";
+          button.textContent=category.emoji+" "+category.name; button.setAttribute("aria-pressed",String(activeCategory===category.id));
+          button.addEventListener("click",function () { activeCategory=category.id; renderFilters(); renderList(); });
           filterElement.appendChild(button);
         });
       }
-      function render() {
-        renderFilters();
+      function renderList() {
         listElement.replaceChildren();
-        var visibleItems = items.filter(function (item) {
-          return activeCategory === "all" || item.category === activeCategory;
-        });
-        if (visibleItems.length === 0) {
-          var empty = document.createElement("li");
-          empty.className = "empty-state";
-          empty.textContent = activeCategory === "all"
-            ? "Noch nichts auf deiner Liste? Füge unten deinen ersten Punkt hinzu."
-            : "Hier ist noch nichts eingetragen. Füge unten etwas in dieser Kategorie hinzu.";
-          listElement.appendChild(empty);
+        var visible=items.filter(function (item) { return activeCategory==="all" || item.category===activeCategory; });
+        if (visible.length===0) {
+          var empty=document.createElement("li"); empty.className="empty-state";
+          var symbol=document.createElement("span"); symbol.className="empty-emoji"; symbol.textContent=activeCategory==="all" ? "🪴" : getCategory(activeCategory).emoji;
+          var text=document.createElement("span");
+          text.textContent=activeCategory==="all" ? "Noch ist deine Liste leer. Füge etwas Eigenes hinzu oder stöbere bei den Zutaten-Ideen." : "Hier ist noch nichts eingetragen. Füge unten eine Zutat in dieser Kategorie hinzu.";
+          empty.append(symbol,text); listElement.appendChild(empty);
         }
-        visibleItems.forEach(function (item) {
-          var row = document.createElement("li");
-          row.className = "item" + (checked[item.id] ? " is-checked" : "");
-          var checkbox = document.createElement("input");
-          checkbox.className = "item-check";
-          checkbox.type = "checkbox";
-          checkbox.checked = Boolean(checked[item.id]);
-          checkbox.setAttribute("aria-label", item.name + " abhaken");
-          checkbox.addEventListener("change", function () {
-            checked[item.id] = checkbox.checked;
-            saveChecked(currentDate, checked);
-            render();
+        visible.forEach(function (item) {
+          var row=document.createElement("li"); row.className="item"+(checked[item.id] ? " is-checked" : "");
+          var checkbox=document.createElement("input"); checkbox.className="item-check"; checkbox.type="checkbox";
+          checkbox.checked=Boolean(checked[item.id]); checkbox.setAttribute("aria-label",item.name+" abhaken");
+          checkbox.addEventListener("change",function () {
+            checked[item.id]=checkbox.checked; row.classList.toggle("is-checked",checkbox.checked);
+            saveToday(); updateProgress();
           });
-          var emoji = document.createElement("span");
-          emoji.className = "item-emoji";
-          emoji.setAttribute("aria-hidden", "true");
-          emoji.textContent = (categories.find(function (category) { return category.id === item.category; }) || categories[5]).emoji;
-          var name = document.createElement("span");
-          name.className = "item-name";
-          name.textContent = item.name;
-          var remove = document.createElement("button");
-          remove.className = "remove-button";
-          remove.type = "button";
-          remove.textContent = "×";
-          remove.setAttribute("aria-label", item.name + " aus der Liste entfernen");
-          remove.addEventListener("click", function () {
-            items = items.filter(function (entry) { return entry.id !== item.id; });
-            delete checked[item.id];
-            saveItems();
-            saveChecked(currentDate, checked);
-            render();
+          var emoji=document.createElement("span"); emoji.className="item-emoji"; emoji.setAttribute("aria-hidden","true");
+          emoji.textContent=item.emoji || getCategory(item.category).emoji;
+          var copy=document.createElement("span"); copy.className="item-copy";
+          var name=document.createElement("span"); name.className="item-name"; name.textContent=item.name;
+          var category=document.createElement("span"); category.className="item-category"; category.textContent=getCategory(item.category).name;
+          copy.append(name,category);
+          var actions=document.createElement("span"); actions.className="item-actions";
+          var edit=document.createElement("button"); edit.className="remove-button edit-button"; edit.type="button"; edit.textContent="✎";
+          edit.setAttribute("aria-label",item.name+" bearbeiten");
+          var remove=document.createElement("button"); remove.className="remove-button"; remove.type="button"; remove.textContent="×";
+          remove.setAttribute("aria-label",item.name+" aus der Liste entfernen");
+          edit.addEventListener("click",function () {
+            var editInput=document.createElement("input"); editInput.className="inline-edit"; editInput.type="text";
+            editInput.maxLength=70; editInput.value=item.name; editInput.setAttribute("aria-label","Eintrag bearbeiten");
+            var save=document.createElement("button"); save.className="inline-edit-action"; save.type="button"; save.textContent="✓";
+            save.setAttribute("aria-label","Änderung speichern");
+            var cancel=document.createElement("button"); cancel.className="inline-edit-action cancel"; cancel.type="button"; cancel.textContent="×";
+            cancel.setAttribute("aria-label","Bearbeiten abbrechen");
+            function commitEdit() {
+              var value=editInput.value.trim();
+              if (!value) { showToast("Der Eintrag darf nicht leer sein.","info"); editInput.focus(); return; }
+              var duplicate=items.some(function (entry) { return entry.id!==item.id && entry.name.toLocaleLowerCase("de-DE")===value.toLocaleLowerCase("de-DE"); });
+              if (duplicate) { showToast("Das steht schon auf deiner Liste.","info"); editInput.focus(); return; }
+              item.name=value; saveItems(); saveToday(); renderList();
+              if (ideasPanel.open) renderIdeas();
+              showToast("Eintrag geändert.");
+            }
+            save.addEventListener("click",commitEdit);
+            cancel.addEventListener("click",function () { renderList(); });
+            editInput.addEventListener("keydown",function (event) {
+              if (event.key==="Enter") { event.preventDefault(); commitEdit(); }
+              if (event.key==="Escape") { event.preventDefault(); renderList(); }
+            });
+            checkbox.hidden=true; emoji.hidden=true; edit.hidden=true; remove.hidden=true;
+            copy.replaceChildren(editInput); actions.replaceChildren(save,cancel);
+            editInput.focus(); editInput.select();
           });
-          row.append(checkbox, emoji, name, remove);
-          listElement.appendChild(row);
+          remove.addEventListener("click",function () {
+            items=items.filter(function (entry) { return entry.id!==item.id; }); delete checked[item.id];
+            saveItems(); saveToday(); renderFilters(); renderList(); if (ideasPanel.open) renderIdeas(); showToast(item.name+" entfernt.","info");
+          });
+          actions.append(edit,remove); row.append(checkbox,emoji,copy,actions); listElement.appendChild(row);
         });
         updateProgress();
       }
-      categories.slice(1).forEach(function (category) {
-        var option = document.createElement("option");
-        option.value = category.id;
-        option.textContent = category.emoji + " " + category.name;
-        categorySelect.appendChild(option);
-      });
-      dateElement.textContent = new Intl.DateTimeFormat("de-DE", {
-        weekday:"long", day:"numeric", month:"long"
-      }).format(new Date());
-
-      form.addEventListener("submit", function (event) {
-        event.preventDefault();
-        var name = input.value.trim();
-        message.textContent = "";
-        if (!name) { input.focus(); return; }
-        var exists = items.some(function (item) {
-          return item.name.toLocaleLowerCase("de-DE") === name.toLocaleLowerCase("de-DE");
+      function renderIdeas() {
+        ideasList.replaceChildren();
+        var query=ideasSearch.value.trim().toLocaleLowerCase("de-DE"), selected=ideasCategory.value || "all";
+        var filtered=ideas.filter(function (idea) {
+          return (selected==="all" || idea.category===selected) && (!query || idea.name.toLocaleLowerCase("de-DE").indexOf(query)>=0);
         });
-        if (exists) {
-          message.textContent = "Das steht schon auf deiner Liste.";
-          input.focus();
-          return;
+        if (filtered.length===0) {
+          var empty=document.createElement("div"); empty.className="ideas-empty";
+          empty.textContent="Dazu finde ich keine Idee. Du kannst es oben selbst eintragen."; ideasList.appendChild(empty); return;
         }
-        items.push({ id:makeId(), name:name, category:categorySelect.value });
-        saveItems();
-        input.value = "";
-        activeCategory = "all";
-        render();
-        input.focus();
-      });
+        categories.slice(1).forEach(function (category) {
+          if (selected!=="all" && selected!==category.id) return;
+          var groupIdeas=filtered.filter(function (idea) { return idea.category===category.id; });
+          if (groupIdeas.length===0) return;
+          var group=document.createElement("section"); group.className="idea-group";
+          var heading=document.createElement("h3"); heading.className="idea-group-heading";
+          heading.append(document.createTextNode(category.emoji+" "+category.name+" "));
+          var count=document.createElement("small"); count.textContent=groupIdeas.length+(groupIdeas.length===1 ? " Idee" : " Ideen"); heading.appendChild(count);
+          var grid=document.createElement("div"); grid.className="idea-grid";
+          groupIdeas.forEach(function (idea) {
+            var already=items.some(function (item) { return item.name.toLocaleLowerCase("de-DE")===idea.name.toLocaleLowerCase("de-DE"); });
+            var button=document.createElement("button"); button.className="idea-chip"; button.type="button"; button.disabled=already;
+            var emoji=document.createElement("span"); emoji.className="idea-emoji"; emoji.textContent=idea.emoji;
+            var label=document.createElement("span"); label.textContent=idea.name;
+            var plus=document.createElement("span"); plus.className="idea-plus"; plus.textContent=already ? "✓" : "+";
+            button.append(emoji,label,plus); button.setAttribute("aria-label",already ? idea.name+" steht schon auf der Liste" : idea.name+" zur Tagesliste hinzufügen");
+            button.addEventListener("click",function () { addItem(idea.name,idea.category,idea.emoji); });
+            grid.appendChild(button);
+          });
+          group.append(heading,grid); ideasList.appendChild(group);
+        });
+      }
+      function addItem(name,categoryId,emoji) {
+        var clean=name.trim(); if (!clean) return false;
+        var exists=items.some(function (item) { return item.name.toLocaleLowerCase("de-DE")===clean.toLocaleLowerCase("de-DE"); });
+        if (exists) { showToast(clean+" steht schon auf deiner Liste.","info"); return false; }
+        var matched=ideas.find(function (idea) { return idea.name.toLocaleLowerCase("de-DE")===clean.toLocaleLowerCase("de-DE"); });
+        var matchedCategory=matched && categoryExists(matched.category) ? matched.category : null;
+        var finalCategory=matchedCategory || (categoryExists(categoryId) ? categoryId : fallbackCategory().id);
+        items.push({id:makeId(),name:clean,category:finalCategory,emoji:emoji || (matched && matched.emoji) || null});
+        saveItems(); saveToday(); activeCategory="all"; renderFilters(); renderList();
+        if (ideasPanel.open) renderIdeas();
+        showToast(clean+" ist auf deiner Liste! ✨"); return true;
+      }
 
+      fillCategorySelects();
+      renderCategoryEditor();
+      manageCategoriesButton.addEventListener("click",function () {
+        categoryManager.hidden=!categoryManager.hidden;
+        manageCategoriesButton.setAttribute("aria-expanded",String(!categoryManager.hidden));
+        if (!categoryManager.hidden) renderCategoryEditor();
+      });
+      categoryForm.addEventListener("submit",function (event) {
+        event.preventDefault();
+        var name=newCategoryName.value.trim();
+        var emoji=newCategoryEmoji.value.trim() || "✨";
+        if (!name) { showToast("Gib deiner Kategorie einen Namen.","info"); newCategoryName.focus(); return; }
+        var duplicate=categories.some(function (category) { return category.name.toLocaleLowerCase("de-DE")===name.toLocaleLowerCase("de-DE"); });
+        if (duplicate) { showToast("Diesen Kategorienamen gibt es schon.","info"); newCategoryName.focus(); return; }
+        var id="custom-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+        categories.push({id:id,name:name,emoji:emoji});
+        saveCategories(); refreshCategoryUI();
+        categorySelect.value=id; newCategoryName.value=""; newCategoryEmoji.value="✨";
+        showToast(name+" hinzugefügt! ✨"); newCategoryName.focus();
+      });
+      dateElement.textContent=new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+      document.getElementById("ideas-count").textContent=ideas.length+" Zutaten zum Aussuchen";
+      form.addEventListener("submit",function (event) {
+        event.preventDefault(); var name=input.value.trim(); if (!name) { input.focus(); return; }
+        if (addItem(name,categorySelect.value)) { input.value=""; categorySelect.value="other"; input.focus(); }
+      });
+      ideasSearch.addEventListener("input",renderIdeas); ideasCategory.addEventListener("change",renderIdeas);
+      ideasPanel.addEventListener("toggle",function () { if (ideasPanel.open) renderIdeas(); });
+      themeButton.addEventListener("click",function () { applyTheme(document.body.dataset.theme==="dark" ? "light" : "dark"); });
+      historyPanel.addEventListener("toggle",function () { if (historyPanel.open) renderHistory(); });
+      previousMonthButton.addEventListener("click",function () {
+        calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);
+        selectedHistoryDate=null; renderHistory();
+      });
+      nextMonthButton.addEventListener("click",function () {
+        var next=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);
+        var current=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+        if (next<=current) { calendarCursor=next; selectedHistoryDate=null; renderHistory(); }
+      });
       window.setInterval(function () {
-        var latestDate = localDateKey(new Date());
-        if (latestDate !== currentDate) {
-          currentDate = latestDate;
-          checked = loadChecked(currentDate);
-          dateElement.textContent = new Intl.DateTimeFormat("de-DE", {
-            weekday:"long", day:"numeric", month:"long"
-          }).format(new Date());
-          render();
+        var latest=localDateKey(new Date());
+        if (latest!==currentDate) {
+          currentDate=latest; checked=loadChecked(currentDate); selectedHistoryDate=currentDate;
+          calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+          dateElement.textContent=new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+          saveToday(); renderList();
         }
-      }, 60000);
-      render();
+      },60000);
+      renderFilters(); renderList();
+      manageCategoriesButton.setAttribute("aria-expanded","false");
+      applyTheme(loadTheme());
+      saveToday();
+      renderHistory();
     }());
+  </script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+    }
   </script>
 </body>
 </html>
-
