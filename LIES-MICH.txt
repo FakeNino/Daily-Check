@@ -1,0 +1,9 @@
+# Meine Tagesliste
+
+Die Seite ist für Handy und Computer gestaltet. Die installierbare Version braucht eine HTTPS-Webadresse, damit sie am Smartphone zum Startbildschirm hinzugefügt werden kann.
+
+Nach dem Veröffentlichen:
+- Android: Seite in Chrome öffnen, Menü antippen und „Installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.
+- iPhone: Seite in Safari öffnen, Teilen antippen und „Zum Home-Bildschirm“ wählen.
+
+Die Einträge und Häkchen werden im jeweiligen Browser auf dem jeweiligen Gerät gespeichert.
