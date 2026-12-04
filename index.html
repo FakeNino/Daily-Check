@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#34694a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Tagesliste">
+  <meta name="apple-mobile-web-app-title" content="Tagescheck">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon.svg">
-  <title>Meine Tagesliste</title>
+  <title>Mein Tagescheck</title>
   <style>
     :root {
       color-scheme: light;
@@ -39,7 +39,7 @@
       border:1px solid var(--paper); border-radius:17px; background:linear-gradient(145deg,var(--paper),var(--icon-bg));
       box-shadow:0 7px 18px rgba(27,38,32,.08); font-size:1.625rem; transform:rotate(-4deg);
     }
-    .eyebrow { margin:0 0 3px; color:var(--green); font-size:0.625rem; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
+    .eyebrow { margin:0 0 3px; color:var(--green); font-size:0.75rem; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
     .date { margin:0; color:var(--muted); font-size:0.8125rem; font-weight:650; }
     .title-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     h1 { margin:0; color:var(--title); font-family:Georgia,"Times New Roman",serif; font-size:clamp(2.25rem,9.5vw,3rem); font-weight:500; line-height:1.04; letter-spacing:-.055em; }
@@ -57,28 +57,34 @@
     }
     .progress-top { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .progress-title { margin:0 0 4px; font-size:0.9375rem; font-weight:800; letter-spacing:-.01em; }
-    .progress-subtitle { margin:0; color:rgba(255,255,255,.78); font-size:0.75rem; }
+    .progress-subtitle { margin:0; color:#fff; font-size:0.75rem; }
     .score-bubble {
       display:grid; place-items:center; width:66px; height:66px; flex:0 0 auto; border:1px solid rgba(255,255,255,.25);
-      border-radius:21px; background:rgba(255,255,255,.13); transform:rotate(3deg);
+      border-radius:21px; background:rgba(0,0,0,.2); transform:rotate(3deg);
     }
     .score-bubble strong { font-size:1.25rem; line-height:1; }
-    .score-bubble span { margin-top:-9px; color:rgba(255,255,255,.8); font-size:0.625rem; }
+    .score-bubble span { margin-top:-9px; color:#fff; font-size:0.75rem; }
     .progress-track { height:7px; margin-top:14px; overflow:hidden; border-radius:20px; background:rgba(255,255,255,.2); }
     .progress-fill { width:0; height:100%; border-radius:inherit; background:var(--gold); transition:width .25s ease; }
-    .streak-line { display:flex; align-items:center; gap:5px; margin:11px 1px 0; color:rgba(255,255,255,.92); font-size:0.6875rem; font-weight:750; }
-    .streak-line strong { color:#ffe0a2; font-size:0.8125rem; }
+    .progress-card.is-complete .progress-fill { background:#fff; }
+    .progress-card.is-complete .score-bubble { animation:score-pop .48s ease-out; }
+    @keyframes score-pop { 45% { transform:scale(1.09) rotate(0); } 100% { transform:scale(1) rotate(3deg); } }
+    .completion-note { display:none; margin:9px 0 0; color:#fff; font-size:.8125rem; font-weight:800; }
+    .progress-card.is-complete .completion-note { display:block; }
+    .streak-line { display:flex; align-items:center; gap:5px; margin:11px 1px 0; color:#fff; font-size:0.75rem; font-weight:750; }
+    .streak-line strong { color:#fff; font-size:0.875rem; }
+    .streak-explanation { margin:6px 1px 0; color:rgba(255,255,255,.9); font-size:.75rem; line-height:1.45; }
     .section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:24px 2px 10px; }
     h2 { margin:0; font-size:1.0625rem; font-weight:850; letter-spacing:-.025em; }
-    .helper { color:var(--muted); font-size:0.6875rem; }
+    .helper { color:var(--muted); font-size:0.75rem; }
     .heading-main { display:grid; gap:3px; }
     .manage-button {
       min-height:36px; padding:0 11px; border:1px solid var(--soft-line); border-radius:12px;
-      background:var(--soft-fill); color:var(--green); cursor:pointer; font-size:0.6875rem; font-weight:800;
+      background:var(--soft-fill); color:var(--green); cursor:pointer; font-size:0.75rem; font-weight:800;
     }
     .manage-button[aria-expanded="true"] { border-color:var(--green-fill); background:var(--soft-hover); }
     .heading-actions { display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap; }
-    .reorder-toggle { min-height:36px; padding:0 9px; border:1px solid var(--soft-line); border-radius:12px; background:var(--paper); color:var(--muted); cursor:pointer; font-size:0.6875rem; font-weight:800; }
+    .reorder-toggle { min-height:40px; padding:0 10px; border:1px solid var(--soft-line); border-radius:12px; background:var(--paper); color:var(--muted); cursor:pointer; font-size:0.75rem; font-weight:800; }
     .reorder-toggle[aria-pressed="true"] { border-color:var(--green-fill); background:var(--soft-hover); color:var(--green); }
     .category-manager {
       margin:0 0 14px; padding:14px; border:1px solid var(--line); border-radius:18px;
@@ -86,7 +92,7 @@
     }
     #category-manager[hidden] { display:none; }
     .manager-heading { margin:0 0 4px; font-size:0.8125rem; font-weight:850; }
-    .manager-note { margin:0 0 12px; color:var(--muted); font-size:0.6875rem; line-height:1.45; }
+    .manager-note { margin:0 0 12px; color:var(--muted); font-size:0.75rem; line-height:1.45; }
     #category-editor { display:grid; gap:7px; }
     .category-edit-row { display:grid; grid-template-columns:58px minmax(0,1fr) 36px; gap:7px; }
     .category-edit-row input, #new-category-emoji, #new-category-name {
@@ -133,7 +139,7 @@
     .item-emoji { display:grid; place-items:center; width:38px; height:38px; flex:0 0 auto; border-radius:13px; background:var(--icon-bg); font-size:1.3125rem; }
     .item-copy { display:grid; flex:1; min-width:0; gap:3px; }
     .item-name { overflow-wrap:anywhere; font-size:0.875rem; font-weight:780; }
-    .item-category { color:var(--muted); font-size:0.625rem; font-weight:650; }
+    .item-category { color:var(--muted); font-size:0.75rem; font-weight:650; }
     .is-checked .item-name { color:var(--checked-text); text-decoration:line-through; }
     .remove-button {
       display:grid; place-items:center; width:34px; height:34px; flex:0 0 auto; border:0; border-radius:11px;
@@ -152,7 +158,7 @@
     .add-heading { display:flex; align-items:center; gap:9px; margin-bottom:12px; }
     .add-heading-emoji { display:grid; place-items:center; width:35px; height:35px; border-radius:12px; background:var(--peach); font-size:1.1875rem; }
     .add-title { margin:0; font-size:0.9375rem; font-weight:850; }
-    .add-subtitle { margin:3px 0 0; color:var(--muted); font-size:0.6875rem; }
+    .add-subtitle { margin:3px 0 0; color:var(--muted); font-size:0.75rem; }
     .add-fields { display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:8px; }
     #new-item,#new-category,#ideas-search,#ideas-category {
       width:100%; min-width:0; min-height:46px; padding:0 12px; border:1px solid var(--line); border-radius:13px;
@@ -175,7 +181,7 @@
     .summary-icon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 auto; border-radius:15px; background:var(--icon-bg); font-size:1.375rem; }
     .summary-copy { display:grid; flex:1; gap:4px; }
     .summary-copy strong { font-size:0.875rem; font-weight:850; }
-    .summary-copy small { color:var(--muted); font-size:0.6875rem; }
+    .summary-copy small { color:var(--muted); font-size:0.75rem; }
     .summary-chevron { color:var(--muted); font-size:1.25rem; transition:transform .2s ease; }
     .ideas-card[open] .summary-chevron { transform:rotate(180deg); }
     .ideas-content { padding:0 14px 15px; }
@@ -184,11 +190,11 @@
     .idea-group { margin-top:14px; }
     .idea-group:first-child { margin-top:0; }
     .idea-group-heading { display:flex; align-items:center; gap:7px; margin:0 0 8px 2px; color:var(--green); font-size:0.75rem; font-weight:850; }
-    .idea-group-heading small { color:var(--muted); font-size:0.625rem; font-weight:650; }
+    .idea-group-heading small { color:var(--muted); font-size:0.75rem; font-weight:650; }
     .idea-grid { display:flex; flex-wrap:wrap; gap:7px; }
     .idea-chip {
       display:flex; align-items:center; gap:6px; min-height:36px; padding:0 10px; border:1px solid var(--line);
-      border-radius:12px; background:var(--input-bg); color:var(--ink); cursor:pointer; font-size:0.6875rem; font-weight:700;
+      border-radius:12px; background:var(--input-bg); color:var(--ink); cursor:pointer; font-size:0.75rem; font-weight:700;
       transition:background .15s ease,border-color .15s ease,transform .15s ease;
     }
     .idea-chip:hover:not(:disabled) { border-color:var(--green-fill); background:var(--soft-hover); }
@@ -198,8 +204,8 @@
     .idea-plus { margin-left:2px; color:var(--green); font-size:0.8125rem; font-weight:900; }
     .idea-chip:disabled .idea-plus { color:var(--green); }
     .ideas-empty { padding:13px; border-radius:13px; background:var(--surface-alt); color:var(--muted); font-size:0.75rem; text-align:center; }
-    .idea-footnote { margin:13px 2px 0; color:var(--muted); font-size:0.625rem; line-height:1.45; }
-    .privacy-note { margin:13px 6px 0; color:var(--muted); font-size:0.625rem; line-height:1.45; text-align:center; }
+    .idea-footnote { margin:13px 2px 0; color:var(--muted); font-size:0.75rem; line-height:1.45; }
+    .privacy-note { margin:13px 6px 0; color:var(--muted); font-size:0.75rem; line-height:1.45; text-align:center; }
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     #toast {
       position:fixed; z-index:5; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); width:max-content; max-width:calc(100% - 32px);
@@ -209,7 +215,6 @@
     }
     #toast.show { opacity:1; transform:translate(-50%,0); }
     #toast.info { background:var(--green-dark); }
-    #toast.reminder { background:#8b5a18; }
         .topline { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
     .theme-toggle {
       display:grid; place-items:center; width:39px; height:39px; flex:0 0 auto; margin-left:auto;
@@ -225,8 +230,14 @@
     .edit-button { color:#71826d; font-size:1.0625rem; }
     .inline-edit { width:100%; min-width:0; height:39px; padding:0 9px; border:1px solid var(--soft-line); border-radius:10px; background:var(--input-bg); color:var(--ink); font-size:0.875rem; }
     .inline-editor { display:grid; width:100%; gap:7px; }
-    .reminder-editor-label { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:0.625rem; font-weight:750; }
-    .reminder-input { min-width:0; height:36px; padding:0 8px; border:1px solid var(--line); border-radius:10px; background:var(--input-bg); color:var(--ink); font:inherit; font-size:0.75rem; }
+    .schedule-select { width:100%; min-height:40px; padding:0 10px; border:1px solid var(--line); border-radius:11px; background:var(--input-bg); color:var(--ink); font-size:.8125rem; }
+    .weekday-picker { display:flex; flex-wrap:wrap; gap:6px; }
+    .weekday-picker[hidden] { display:none; }
+    .weekday-choice { display:flex; align-items:center; gap:5px; min-height:38px; padding:0 9px; border:1px solid var(--line); border-radius:11px; background:var(--paper); color:var(--ink); font-size:.75rem; font-weight:750; cursor:pointer; }
+    .weekday-choice input { width:17px; height:17px; accent-color:var(--green-fill); }
+    .schedule-editor { display:grid; gap:7px; width:100%; }
+    .schedule-fields { display:grid; gap:7px; margin-top:9px; }
+    .schedule-summary { color:var(--muted); font-size:.75rem; font-weight:650; }
     .inline-edit-action { display:grid; place-items:center; width:32px; height:34px; border:0; border-radius:10px; background:var(--soft-fill); color:var(--green); cursor:pointer; font-size:1rem; }
     .inline-edit-action.cancel { background:var(--danger-bg); color:var(--danger); }
     .history-card {
@@ -246,38 +257,55 @@
     .settings-grid { display:grid; gap:10px; padding:0 13px 14px; }
     .settings-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 12px; border:1px solid var(--line); border-radius:14px; background:var(--paper); color:var(--ink); font-size:0.75rem; font-weight:750; }
     .settings-row select { width:min(58%,230px); min-height:35px; padding:0 9px; border:1px solid var(--soft-line); border-radius:10px; background:var(--input-bg); color:var(--ink); font-size:0.75rem; }
-    .transfer-actions { display:flex; align-items:center; gap:6px; }
-    .transfer-button { min-height:34px; padding:0 10px; border:1px solid var(--soft-line); border-radius:10px; background:var(--soft-fill); color:var(--green); cursor:pointer; font-size:0.6875rem; font-weight:800; }
+    .transfer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .transfer-button { min-height:40px; padding:0 12px; border:1px solid var(--soft-line); border-radius:11px; background:var(--soft-fill); color:var(--green); cursor:pointer; font-size:.75rem; font-weight:800; }
     .transfer-button:active { transform:scale(.97); }
-    .settings-note { margin:0 3px; color:var(--muted); font-size:0.625rem; line-height:1.45; }
+    .settings-note { margin:0 3px; color:var(--muted); font-size:.75rem; line-height:1.5; }
+    .qr-import { display:grid; gap:8px; }
+    .qr-import textarea { width:100%; min-height:82px; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--input-bg); color:var(--ink); font:inherit; font-size:.8125rem; resize:vertical; }
+    .qr-dialog { width:min(92vw,420px); padding:0; border:0; border-radius:22px; background:var(--paper); color:var(--ink); box-shadow:0 24px 80px rgba(0,0,0,.32); }
+    .qr-dialog::backdrop { background:rgba(8,14,10,.66); backdrop-filter:blur(4px); }
+    .qr-dialog-card { display:grid; justify-items:center; gap:12px; padding:22px; text-align:center; }
+    .qr-dialog-card h2 { justify-self:stretch; }
+    .qr-dialog-card p { margin:0; color:var(--muted); font-size:.8125rem; line-height:1.5; }
+    #share-qr-canvas { width:min(72vw,300px); height:auto; border:8px solid #fff; border-radius:8px; image-rendering:pixelated; }
+    .qr-dialog-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+    .view-tabs { position:sticky; z-index:4; top:0; display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:16px 0; padding:5px; border:1px solid var(--line); border-radius:15px; background:var(--paper); box-shadow:0 5px 16px rgba(20,30,40,.06); }
+    .view-tab { min-height:42px; border:0; border-radius:11px; background:transparent; color:var(--muted); cursor:pointer; font-size:.8125rem; font-weight:800; }
+    .view-tab[aria-selected="true"] { background:var(--green-fill); color:var(--accent-foreground); }
+    .app-view[hidden] { display:none; }
+    .plan-heading { margin:4px 2px 12px; }
+    .plan-heading p { margin:5px 0 0; color:var(--muted); font-size:.8125rem; line-height:1.45; }
+    #planned-items { margin-bottom:14px; }
+    .support-note { margin:11px 3px 0; color:var(--muted); font-size:.75rem; line-height:1.5; }
     .history-content { display:grid; gap:12px; padding:0 13px 14px; }
     .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .stat-card { display:grid; gap:4px; padding:12px; border:1px solid var(--line); border-radius:15px; background:var(--surface-alt); }
-    .stat-card span { color:var(--muted); font-size:0.625rem; font-weight:750; }
+    .stat-card span { color:var(--muted); font-size:0.75rem; font-weight:750; }
     .stat-card strong { color:var(--green); font-size:1.375rem; line-height:1.05; }
-    .stat-card small { color:var(--muted); font-size:0.5625rem; line-height:1.35; }
+    .stat-card small { color:var(--muted); font-size:0.75rem; line-height:1.4; }
     .calendar-card { padding:12px; border:1px solid var(--line); border-radius:16px; background:var(--paper); }
     .calendar-heading { display:grid; grid-template-columns:36px 1fr 36px; align-items:center; margin-bottom:9px; text-align:center; }
     .calendar-heading strong { font-size:0.8125rem; font-weight:850; text-transform:capitalize; }
     .month-nav { width:32px; height:32px; border:1px solid var(--line); border-radius:10px; background:var(--surface-alt); color:var(--green); cursor:pointer; font-size:1.25rem; line-height:1; }
     .month-nav:disabled { opacity:.35; cursor:default; }
     .calendar-weekdays,.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
-    .calendar-weekdays { margin-bottom:4px; color:var(--muted); font-size:0.5625rem; font-weight:800; }
+    .calendar-weekdays { margin-bottom:4px; color:var(--muted); font-size:0.75rem; font-weight:800; }
     .calendar-day,.calendar-blank { display:grid; place-items:center; width:100%; aspect-ratio:1; min-height:30px; }
-    .calendar-day { position:relative; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--ink); cursor:pointer; font-size:0.6875rem; }
-    .calendar-day:disabled { color:var(--muted); opacity:.6; cursor:default; }
+    .calendar-day { position:relative; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--ink); cursor:pointer; font-size:0.75rem; }
+    .calendar-day:disabled { color:var(--muted); cursor:default; }
     .calendar-day.has-record { border-color:var(--soft-line); background:var(--mint); }
     .calendar-day.partial-record { border-color:var(--partial-border); background:var(--partial-bg); }
     .calendar-day.is-complete { border-color:var(--green-fill); background:var(--green-fill); color:var(--accent-foreground); font-weight:850; }
     .calendar-day.is-today:not(.is-complete) { box-shadow:inset 0 0 0 1px var(--green); font-weight:850; }
     .calendar-day.is-selected { outline:2px solid var(--focus); outline-offset:1px; }
-    .calendar-legend { margin:9px 1px 0; color:var(--muted); font-size:0.5625rem; }
+    .calendar-legend { margin:9px 1px 0; color:var(--muted); font-size:0.75rem; line-height:1.4; }
     .calendar-legend span { color:var(--green); }
     .day-details { min-height:28px; padding:11px 12px; border-radius:14px; background:var(--surface-alt); }
     .day-detail-heading { margin:0 0 4px; font-size:0.75rem; font-weight:850; }
-    .day-detail-summary { margin:0; color:var(--muted); font-size:0.6875rem; }
+    .day-detail-summary { margin:0; color:var(--muted); font-size:0.75rem; }
     .day-detail-list { display:grid; gap:5px; margin:9px 0 0; padding:0; list-style:none; }
-    .day-detail-list li { display:flex; gap:7px; color:var(--ink); font-size:0.6875rem; }
+    .day-detail-list li { display:flex; gap:7px; color:var(--ink); font-size:0.75rem; }
     .day-detail-list li.done { color:var(--muted); }
     .day-detail-mark { width:15px; flex:0 0 auto; color:var(--green); font-weight:850; }
     body[data-theme="dark"] {
@@ -298,14 +326,15 @@
     body[data-theme="dark"] .item-emoji,body[data-theme="dark"] .summary-icon,body[data-theme="dark"] .history-icon { background:var(--icon-bg); }
     body[data-theme="dark"] .item-category,body[data-theme="dark"] .helper,body[data-theme="dark"] .ideas-intro,
     body[data-theme="dark"] .manager-note,body[data-theme="dark"] .privacy-note,body[data-theme="dark"] .settings-note,
-    body[data-theme="dark"] .reminder-editor-label { color:var(--muted); }
+    body[data-theme="dark"] .schedule-summary { color:var(--muted); }
     body[data-theme="dark"] .remove-button { color:var(--muted); }
     body[data-theme="dark"] .add-card { border-color:var(--line); background:linear-gradient(140deg,var(--paper),var(--peach)); }
     body[data-theme="dark"] .add-heading-emoji { background:var(--peach); }
     body[data-theme="dark"] #new-item,body[data-theme="dark"] #new-category,body[data-theme="dark"] #ideas-search,
     body[data-theme="dark"] #ideas-category,body[data-theme="dark"] .category-edit-row input,
     body[data-theme="dark"] #new-category-emoji,body[data-theme="dark"] #new-category-name,
-    body[data-theme="dark"] .inline-edit,body[data-theme="dark"] .reminder-input,body[data-theme="dark"] .settings-row select { border-color:var(--line); background:var(--input-bg); color:var(--ink); }
+    body[data-theme="dark"] .inline-edit,body[data-theme="dark"] .settings-row select,
+    body[data-theme="dark"] .schedule-select,body[data-theme="dark"] .qr-import textarea { border-color:var(--line); background:var(--input-bg); color:var(--ink); }
     body[data-theme="dark"] .settings-row { border-color:var(--line); background:var(--paper); color:var(--ink); }
     body[data-theme="dark"] .move-button { background:var(--soft-fill); color:var(--green); }
     body[data-theme="dark"] .reorder-toggle { border-color:var(--soft-line); background:var(--paper); color:var(--muted); }
@@ -319,7 +348,7 @@
     body[data-theme="dark"] .stat-card strong { color:var(--green); }
     body[data-theme="dark"] .month-nav { border-color:var(--line); background:var(--surface-alt); color:var(--green); }
     body[data-theme="dark"] .calendar-day { color:var(--ink); }
-    body[data-theme="dark"] .calendar-day:disabled { color:var(--muted); opacity:.55; }
+    body[data-theme="dark"] .calendar-day:disabled { color:var(--muted); }
     body[data-theme="dark"] .calendar-day.has-record { border-color:var(--soft-line); background:var(--mint); }
     body[data-theme="dark"] .calendar-day.partial-record { border-color:var(--partial-border); background:var(--partial-bg); }
     body[data-theme="dark"] .calendar-day.is-complete { border-color:var(--green-fill); background:var(--green-fill); color:var(--accent-foreground); }
@@ -328,6 +357,10 @@
     body[data-theme="dark"] .manage-button { border-color:var(--soft-line); background:var(--soft-fill); color:var(--green); }
     body[data-theme="dark"] .category-delete { background:var(--danger-bg); color:var(--danger); }
     body[data-theme="dark"] .empty-state { border-color:var(--soft-line); background:var(--paper); color:var(--muted); }
+    body[data-theme="dark"] .weekday-choice { border-color:var(--line); background:var(--paper); color:var(--ink); }
+    body[data-theme="dark"] .qr-dialog { background:var(--paper); color:var(--ink); }
+    body[data-theme="dark"] .view-tabs { border-color:var(--line); background:var(--paper); }
+    body[data-theme="dark"] .view-tab[aria-selected="true"] { background:var(--green-fill); color:var(--accent-foreground); }
     body[data-layout="compact"] #items { gap:6px; }
     body[data-layout="compact"] .item { min-height:55px; padding:7px 9px; border-radius:15px; }
     body[data-layout="compact"] .item-emoji { width:32px; height:32px; border-radius:11px; }
@@ -342,59 +375,52 @@
       .add-card { padding:14px; }
       .section-heading { align-items:flex-start; }
       .heading-actions { max-width:188px; }
-      .manage-button,.reorder-toggle { min-height:34px; padding:0 8px; font-size:0.625rem; }
+      .reorder-toggle { min-height:38px; padding:0 8px; font-size:0.75rem; }
       .item { gap:8px; }
       .item-emoji { width:34px; height:34px; }
       .move-button { width:24px; }
     }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+    @media (prefers-reduced-motion:reduce) { .progress-card.is-complete .score-bubble { animation:none; } }
   </style>
 </head>
 <body data-theme="light">
   <main>
     <header class="page-header">
       <div class="topline">
-        <div class="brand-mark" aria-hidden="true">🍓</div>
-        <div><p class="eyebrow">Dein kleiner Alltagsplan</p><p class="date" id="today"></p></div>
+        <div class="brand-mark" aria-hidden="true">🌱</div>
+        <div><p class="eyebrow">Dein Alltag, in deinem Tempo</p><p class="date" id="today"></p></div>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Zum Dunkelmodus wechseln" title="Darstellung wechseln">☾</button>
       </div>
       <div class="title-row">
-        <div><h1>Meine Tagesliste</h1><p class="intro">Kleine Dinge, an die du heute denken möchtest. Such dir aus, was auf deiner Liste stehen soll.</p></div>
-        <div class="fruit-doodle" aria-hidden="true">🍋</div>
+        <div><h1>Mein Tagescheck</h1><p class="intro">Gewohnheiten, Aufgaben und kleine Vorhaben für heute — alles an einem Ort.</p></div>
+        <div class="fruit-doodle" aria-hidden="true">☀️</div>
       </div>
     </header>
 
+    <nav class="view-tabs" role="tablist" aria-label="Bereiche">
+      <button id="today-tab" class="view-tab" type="button" role="tab" aria-controls="today-view" aria-selected="true">☀️ Heute</button>
+      <button id="planning-tab" class="view-tab" type="button" role="tab" aria-controls="planning-view" aria-selected="false">🗓️ Planung & Verlauf</button>
+    </nav>
+
+    <section id="today-view" class="app-view" role="tabpanel" aria-labelledby="today-tab">
     <section class="progress-card" aria-label="Heutiger Fortschritt">
       <div class="progress-top">
-        <div><p class="progress-title" id="progress-title">Dein Tag, dein Tempo</p><p class="progress-subtitle" id="progress-subtitle">Deine Häkchen starten morgen neu</p></div>
+        <div><p class="progress-title" id="progress-title">Dein Tag, dein Tempo</p><p class="progress-subtitle" id="progress-subtitle">Deine Häkchen starten morgen neu</p><p id="completion-note" class="completion-note" aria-live="polite"></p></div>
         <div class="score-bubble" aria-live="polite"><strong id="score">0/0</strong><span>abgehakt</span></div>
       </div>
       <div class="progress-track" role="progressbar" aria-label="Tagesfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div>
-      <div class="streak-line" aria-live="polite" title="Ein Tag zählt, wenn du alle Einträge abgehakt hast.">🔥 <strong id="streak-count">0</strong><span id="streak-label">Tage in Folge</span></div>
+      <div class="streak-line" aria-live="polite">🔥 <strong id="streak-count">0</strong><span id="streak-label">Tage in Folge</span></div>
+      <p class="streak-explanation">Ein Tag zählt, wenn alle heute geplanten Einträge abgehakt sind. Der neue Tag beginnt um Mitternacht deiner Ortszeit.</p>
     </section>
 
     <section aria-labelledby="list-title">
       <div class="section-heading">
-        <div class="heading-main"><h2 id="list-title">Auf deiner Liste</h2><span class="helper" id="list-count">0 Zutaten</span></div>
+        <div class="heading-main"><h2 id="list-title">Für heute</h2><span class="helper" id="list-count">0 Einträge</span></div>
         <div class="heading-actions">
           <button id="reorder-toggle" class="reorder-toggle" type="button" aria-pressed="false">↕ Sortieren</button>
-          <button id="manage-categories-button" class="manage-button" type="button" aria-expanded="false" aria-controls="category-manager">🎨 Kategorien</button>
         </div>
       </div>
-      <section id="category-manager" class="category-manager" aria-label="Kategorien verwalten" hidden>
-        <h3 class="manager-heading">Mach die Liste zu deiner</h3>
-        <p class="manager-note">Benenne Kategorien um, ändere ihre Emojis oder füge deine eigenen hinzu.</p>
-        <div id="category-editor"></div>
-        <form id="category-form" class="new-category-form">
-          <div class="new-category-fields">
-            <label class="sr-only" for="new-category-emoji">Emoji für die neue Kategorie</label>
-            <input id="new-category-emoji" type="text" maxlength="8" value="✨" aria-label="Emoji für die neue Kategorie">
-            <label class="sr-only" for="new-category-name">Name der neuen Kategorie</label>
-            <input id="new-category-name" type="text" maxlength="28" placeholder="Zum Beispiel: Frühstück">
-          </div>
-          <button id="new-category-button" type="submit">＋ Eigene Kategorie hinzufügen</button>
-        </form>
-      </section>
       <div class="filters" id="filters" aria-label="Liste nach Kategorie filtern"></div>
       <ul id="items"></ul>
     </section>
@@ -406,31 +432,76 @@
       </div>
       <form id="add-form">
         <div class="add-fields">
-          <label class="sr-only" for="new-item">Essen oder Zutat</label>
-          <input id="new-item" type="text" maxlength="70" placeholder="Zum Beispiel: Haferflocken" autocomplete="off">
+          <label class="sr-only" for="new-item">Aufgabe oder Gewohnheit</label>
+          <input id="new-item" type="text" maxlength="70" placeholder="Zum Beispiel: Wasser trinken" autocomplete="off">
           <label class="sr-only" for="new-category">Kategorie</label>
           <select id="new-category"></select>
         </div>
-        <button id="add-button" type="submit">＋ Zur Tagesliste hinzufügen</button>
+        <div class="schedule-fields">
+          <label class="sr-only" for="item-schedule">Wann soll der Eintrag erscheinen?</label>
+          <select id="item-schedule" class="schedule-select">
+            <option value="daily">Jeden Tag</option>
+            <option value="weekdays">An bestimmten Wochentagen</option>
+            <option value="today">Nur heute</option>
+          </select>
+          <div id="item-weekday-picker" class="weekday-picker" hidden></div>
+        </div>
+        <button id="add-button" type="submit">＋ Zu heute hinzufügen</button>
       </form>
     </section>
 
+    </section>
+
+    <section id="planning-view" class="app-view" role="tabpanel" aria-labelledby="planning-tab" hidden>
+      <div class="plan-heading"><h2>Planen & Rückblick</h2><p>Routinen verwalten, Ideen sammeln und deinen Verlauf ansehen.</p></div>
+
+      <details class="history-card" id="categories-panel">
+        <summary>
+          <span class="history-icon" aria-hidden="true">🎨</span>
+          <span class="history-summary"><strong>Kategorien</strong><small>Eigene Bereiche erstellen und ordnen</small></span>
+          <span class="history-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <section id="category-manager" class="category-manager" aria-label="Kategorien verwalten">
+          <h3 class="manager-heading">Mach den Tagescheck zu deinem</h3>
+          <p class="manager-note">Benenne Kategorien um, ändere ihre Emojis oder füge eigene hinzu.</p>
+          <div id="category-editor"></div>
+          <form id="category-form" class="new-category-form">
+            <div class="new-category-fields">
+              <label class="sr-only" for="new-category-emoji">Emoji für die neue Kategorie</label>
+              <input id="new-category-emoji" type="text" maxlength="8" value="✨" aria-label="Emoji für die neue Kategorie">
+              <label class="sr-only" for="new-category-name">Name der neuen Kategorie</label>
+              <input id="new-category-name" type="text" maxlength="28" placeholder="Zum Beispiel: Haushalt">
+            </div>
+            <button id="new-category-button" type="submit">＋ Eigene Kategorie hinzufügen</button>
+          </form>
+        </section>
+      </details>
+
+      <details class="history-card" id="routine-panel">
+        <summary>
+          <span class="history-icon" aria-hidden="true">🔁</span>
+          <span class="history-summary"><strong>Alle Routinen verwalten</strong><small>Auch Einträge sehen, die heute nicht geplant sind</small></span>
+          <span class="history-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="history-content"><ul id="planned-items"></ul></div>
+      </details>
+
     <details class="ideas-card" id="ideas-panel">
       <summary>
-        <span class="summary-icon" aria-hidden="true">🧺</span>
-        <span class="summary-copy"><strong>Ideen zum Stöbern</strong><small id="ideas-count">Viele Zutaten zum Aussuchen</small></span>
+        <span class="summary-icon" aria-hidden="true">💡</span>
+        <span class="summary-copy"><strong>Ideen zum Stöbern</strong><small id="ideas-count">Ideen für Gewohnheiten und Aufgaben</small></span>
         <span class="summary-chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="ideas-content">
-        <p class="ideas-intro">Tippe eine Zutat an, um sie direkt auf deine Tagesliste zu setzen. Über die Suche findest du schnell, was du meinst.</p>
+        <p class="ideas-intro">Tippe eine Idee an, um sie zu deinem Tagescheck hinzuzufügen. Über die Suche findest du schnell, was du meinst.</p>
         <div class="idea-controls">
-          <label class="sr-only" for="ideas-search">Zutaten suchen</label>
-          <input id="ideas-search" type="search" placeholder="🔎  Zutat suchen" autocomplete="off">
+          <label class="sr-only" for="ideas-search">Ideen suchen</label>
+          <input id="ideas-search" type="search" placeholder="🔎  Idee suchen" autocomplete="off">
           <label class="sr-only" for="ideas-category">Ideen-Kategorie</label>
           <select id="ideas-category"></select>
         </div>
         <div id="ideas-list"></div>
-        <p class="idea-footnote">Die Vorschläge sind nur Ideen. Du kannst jederzeit eigene Zutaten eintragen.</p>
+        <p class="idea-footnote">Die Vorschläge sind nur Ideen. Du kannst jederzeit eigene Einträge erstellen.</p>
       </div>
     </details>
 
@@ -447,12 +518,19 @@
         </select></label>
         <label class="settings-row" for="font-size"><span>Schriftgröße</span><select id="font-size"><option value="small">Klein</option><option value="normal" selected>Normal</option><option value="large">Groß</option></select></label>
         <label class="settings-row" for="display-density"><span>Darstellung</span><select id="display-density"><option value="comfortable" selected>Bequem</option><option value="compact">Kompakt</option></select></label>
-        <div class="settings-row"><span>Liste übertragen</span><div class="transfer-actions">
+        <div class="settings-row"><span>JSON-Sicherung</span><div class="transfer-actions">
           <button id="export-data-button" class="transfer-button" type="button">⬇ Sichern</button>
           <button id="import-data-button" class="transfer-button" type="button">⬆ Importieren</button>
           <input id="import-data-file" type="file" accept=".json,application/json" hidden>
         </div></div>
-        <p class="settings-note">Nutze Sicherung und Import, um deine Liste in die installierte App zu übernehmen.</p>
+        <p class="settings-note">Die JSON-Datei enthält Routinen, Kategorien, heutige Häkchen, Tagesverlauf und Design. Sie bleibt auf deinem Gerät, bis du sie selbst teilst.</p>
+        <div class="settings-row"><span>Zwischen Geräten übertragen</span><button id="show-qr-button" class="transfer-button" type="button">▦ QR-Code</button></div>
+        <p class="settings-note">Der QR-Code überträgt Routinen, Kategorien und Design. Der Kalenderverlauf ist nur in der JSON-Sicherung enthalten.</p>
+        <div class="qr-import">
+          <label class="settings-row" for="qr-import-text"><span>QR-Text einfügen</span></label>
+          <textarea id="qr-import-text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="QR-Code mit der Kamera scannen, Text kopieren und hier einfügen"></textarea>
+          <button id="import-qr-button" class="transfer-button" type="button">QR-Übertragung übernehmen</button>
+        </div>
       </div>
     </details>
 
@@ -480,10 +558,24 @@
         <div id="day-details" class="day-details" aria-live="polite"></div>
       </div>
     </details>
-    <p class="privacy-note">Deine Liste bleibt auf diesem Gerät. Erinnerungen werden geprüft, solange die Seite geöffnet ist.</p>
+    </section>
+    <p class="privacy-note">Deine Routinen bleiben auf diesem Gerät. Mit JSON kannst du sie selbst sichern.</p>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="qr-dialog" class="qr-dialog" aria-labelledby="qr-dialog-title">
+    <div class="qr-dialog-card">
+      <h2 id="qr-dialog-title">Tagescheck per QR übertragen</h2>
+      <canvas id="share-qr-canvas" width="600" height="600" role="img" aria-label="QR-Code mit deinen Routinen, Kategorien und Designeinstellungen"></canvas>
+      <p>Auf dem anderen Gerät die Kamera öffnen, den QR-Text kopieren und im Tagescheck unter <strong>Planung & Verlauf → Farben & Darstellung</strong> einfügen.</p>
+      <p>Die Übertragung läuft direkt über den QR-Code. Es werden keine Daten an einen Server geschickt.</p>
+      <div class="qr-dialog-actions">
+        <button id="copy-qr-text-button" class="transfer-button" type="button">QR-Text kopieren</button>
+        <button id="close-qr-button" class="transfer-button" type="button">Schließen</button>
+      </div>
+    </div>
+  </dialog>
 
+  <script src="./qrcode.js"></script>
   <script>
     (function () {
       "use strict";
@@ -493,26 +585,27 @@
       var THEME_KEY = "meine-tagesliste-theme-v1";
       var CATEGORIES_KEY = "meine-tagesliste-categories-v1";
       var PREFERENCES_KEY = "meine-tagesliste-preferences-v1";
-      var REMINDERS_KEY = "meine-tagesliste-reminded-v1";
       var defaultCategories = [
         {id:"all",name:"Alle",emoji:"✨"},{id:"fruit",name:"Obst",emoji:"🍎"},
         {id:"vegetables",name:"Gemüse",emoji:"🥕"},{id:"nuts",name:"Nüsse & Kerne",emoji:"🥜"},
         {id:"grains",name:"Getreide",emoji:"🌾"},{id:"legumes",name:"Hülsenfrüchte",emoji:"🫘"},
         {id:"dairy",name:"Milch & Alternativen",emoji:"🥛"},{id:"protein",name:"Eiweißquellen",emoji:"🥚"},
         {id:"drinks",name:"Getränke",emoji:"🫗"},{id:"pantry",name:"Vorrat & Extras",emoji:"🫒"},
+        {id:"health",name:"Gesundheit",emoji:"🧘"},{id:"home",name:"Haushalt",emoji:"🏡"},
+        {id:"movement",name:"Bewegung",emoji:"🚶"},{id:"learning",name:"Lernen & Arbeit",emoji:"📚"},
         {id:"other",name:"Sonstiges",emoji:"🌟"}
       ];
       var ideaCategories = defaultCategories.slice(1).map(function (category) {
         return {id:category.id,name:category.name,emoji:category.emoji};
       });
       var palettes = {
-        forest:{label:"🌿 Grün · Wald",light:{ink:"#28382f",muted:"#788276",accent:"#34694a",fill:"#34694a",deep:"#28563b",cream:"#f8f6ef",paper:"#fffefa",line:"#e9e9df",title:"#294532",intro:"#6d786c",glow1:"#ffca9c",glow2:"#bddaae",gold:"#f2bf66"},dark:{ink:"#eef2e8",muted:"#a5b09f",accent:"#9dc89e",fill:"#41684a",deep:"#28563b",cream:"#171d19",paper:"#202820",line:"#39443a",title:"#e7f0dc",intro:"#aab5a5",glow1:"#7c5338",glow2:"#496845",gold:"#f2bf66"}},
-        blue:{label:"🌊 Blau · Meer",light:{ink:"#29384a",muted:"#74849a",accent:"#3e6ba9",fill:"#3e6ba9",deep:"#294b7b",cream:"#f2f6fc",paper:"#fbfdff",line:"#dce5f1",title:"#294a79",intro:"#687b95",glow1:"#bdd7fa",glow2:"#9cbde9",gold:"#ebc86b"},dark:{ink:"#eaf1fa",muted:"#a0aec1",accent:"#a4c3f0",fill:"#385a8a",deep:"#203e69",cream:"#141b27",paper:"#1d2735",line:"#364557",title:"#e4efff",intro:"#a0b0c5",glow1:"#334e73",glow2:"#244c7a",gold:"#efce7c"}},
-        pink:{label:"🌸 Pink",light:{ink:"#3d2935",muted:"#886f7b",accent:"#b94f7d",fill:"#b94f7d",deep:"#813253",cream:"#fcf3f6",paper:"#fffafd",line:"#efdee7",title:"#7d3156",intro:"#806b77",glow1:"#f8cfe1",glow2:"#ebb4d0",gold:"#eec77b"},dark:{ink:"#f5eaf0",muted:"#c1a8b4",accent:"#eba2c1",fill:"#81405d",deep:"#50263c",cream:"#211720",paper:"#2c2029",line:"#493541",title:"#f4dce8",intro:"#bea9b4",glow1:"#6a3950",glow2:"#5b2c47",gold:"#f0c77b"}},
-        purple:{label:"💜 Lila",light:{ink:"#322c3f",muted:"#797189",accent:"#7957a8",fill:"#7957a8",deep:"#53397c",cream:"#f6f3fb",paper:"#fffefe",line:"#e5def0",title:"#503777",intro:"#736b85",glow1:"#ddcef5",glow2:"#c8b9ed",gold:"#edc66d"},dark:{ink:"#f0ebf7",muted:"#b0a7c2",accent:"#bea5e9",fill:"#5a477d",deep:"#382c55",cream:"#1b1724",paper:"#25202f",line:"#40374e",title:"#e8ddfa",intro:"#b1a7c5",glow1:"#4a3b69",glow2:"#392c55",gold:"#efcf83"}},
-        red:{label:"🍓 Rot",light:{ink:"#3c2b2a",muted:"#86716f",accent:"#b94f46",fill:"#b94f46",deep:"#7e332c",cream:"#fcf3f2",paper:"#fffafa",line:"#efdfdd",title:"#7c302b",intro:"#806b68",glow1:"#f7cbc4",glow2:"#eab6ae",gold:"#e9c16e"},dark:{ink:"#f5ebe9",muted:"#c0a9a6",accent:"#efa39b",fill:"#86413a",deep:"#542824",cream:"#241817",paper:"#2e201f",line:"#4a3432",title:"#f8dedb",intro:"#c2aaa7",glow1:"#61342f",glow2:"#74372f",gold:"#f0c97c"}},
-        yellow:{label:"🌞 Gelb",light:{ink:"#3b361f",muted:"#817957",accent:"#8e6e17",fill:"#8e6e17",deep:"#634a0d",cream:"#fbf8e9",paper:"#fffdf6",line:"#eee7cb",title:"#64500f",intro:"#7e7552",glow1:"#f4df91",glow2:"#e5d38c",gold:"#d6aa3b"},dark:{ink:"#f4f0dc",muted:"#bcb28e",accent:"#e5ca78",fill:"#715b20",deep:"#47380f",cream:"#211e14",paper:"#2a271b",line:"#49422d",title:"#f7e9ae",intro:"#c4b989",glow1:"#5c4d26",glow2:"#6b581e",gold:"#f0d477"}},
-        orange:{label:"🍊 Orange",light:{ink:"#3d3026",muted:"#827366",accent:"#b86a32",fill:"#a85a2c",deep:"#80441e",cream:"#fcf4ec",paper:"#fffaf5",line:"#efe1d2",title:"#7e461f",intro:"#806e5e",glow1:"#f8cfaa",glow2:"#edd0ad",gold:"#e7b85f"},dark:{ink:"#f3ece5",muted:"#bbab9c",accent:"#efb17f",fill:"#74401f",deep:"#4c2914",cream:"#231a14",paper:"#2e241d",line:"#4a382c",title:"#ffdfbd",intro:"#c1aa96",glow1:"#6e4028",glow2:"#66401e",gold:"#efc477"}}
+        forest:{label:"🌿 Grün · Wald",light:{ink:"#28382f",muted:"#5d675b",accent:"#34694a",fill:"#34694a",deep:"#28563b",cream:"#f8f6ef",paper:"#fffefa",line:"#e9e9df",title:"#294532",intro:"#5d675b",glow1:"#ffca9c",glow2:"#bddaae",gold:"#f2bf66"},dark:{ink:"#eef2e8",muted:"#a5b09f",accent:"#9dc89e",fill:"#41684a",deep:"#28563b",cream:"#171d19",paper:"#202820",line:"#39443a",title:"#e7f0dc",intro:"#aab5a5",glow1:"#7c5338",glow2:"#496845",gold:"#f2bf66"}},
+        blue:{label:"🌊 Blau · Meer",light:{ink:"#29384a",muted:"#51647a",accent:"#355d91",fill:"#3e6ba9",deep:"#294b7b",cream:"#f2f6fc",paper:"#fbfdff",line:"#dce5f1",title:"#294a79",intro:"#51647a",glow1:"#bdd7fa",glow2:"#9cbde9",gold:"#ebc86b"},dark:{ink:"#eaf1fa",muted:"#a0aec1",accent:"#a4c3f0",fill:"#385a8a",deep:"#203e69",cream:"#141b27",paper:"#1d2735",line:"#364557",title:"#e4efff",intro:"#a0b0c5",glow1:"#334e73",glow2:"#244c7a",gold:"#efce7c"}},
+        pink:{label:"🌸 Pink",light:{ink:"#3d2935",muted:"#705866",accent:"#96315e",fill:"#b94f7d",deep:"#813253",cream:"#fcf3f6",paper:"#fffafd",line:"#efdee7",title:"#7d3156",intro:"#705866",glow1:"#f8cfe1",glow2:"#ebb4d0",gold:"#eec77b"},dark:{ink:"#f5eaf0",muted:"#c1a8b4",accent:"#eba2c1",fill:"#81405d",deep:"#50263c",cream:"#211720",paper:"#2c2029",line:"#493541",title:"#f4dce8",intro:"#bea9b4",glow1:"#6a3950",glow2:"#5b2c47",gold:"#f0c77b"}},
+        purple:{label:"💜 Lila",light:{ink:"#322c3f",muted:"#655d73",accent:"#7957a8",fill:"#7957a8",deep:"#53397c",cream:"#f6f3fb",paper:"#fffefe",line:"#e5def0",title:"#503777",intro:"#655d73",glow1:"#ddcef5",glow2:"#c8b9ed",gold:"#edc66d"},dark:{ink:"#f0ebf7",muted:"#b0a7c2",accent:"#bea5e9",fill:"#5a477d",deep:"#382c55",cream:"#1b1724",paper:"#25202f",line:"#40374e",title:"#e8ddfa",intro:"#b1a7c5",glow1:"#4a3b69",glow2:"#392c55",gold:"#efcf83"}},
+        red:{label:"🍓 Rot",light:{ink:"#3c2b2a",muted:"#6d5957",accent:"#98382f",fill:"#b94f46",deep:"#7e332c",cream:"#fcf3f2",paper:"#fffafa",line:"#efdfdd",title:"#7c302b",intro:"#6d5957",glow1:"#f7cbc4",glow2:"#eab6ae",gold:"#e9c16e"},dark:{ink:"#f5ebe9",muted:"#c0a9a6",accent:"#efa39b",fill:"#86413a",deep:"#542824",cream:"#241817",paper:"#2e201f",line:"#4a3432",title:"#f8dedb",intro:"#c2aaa7",glow1:"#61342f",glow2:"#74372f",gold:"#f0c97c"}},
+        yellow:{label:"🌞 Gelb",light:{ink:"#3b361f",muted:"#6c633f",accent:"#70550c",fill:"#8e6e17",deep:"#634a0d",cream:"#fbf8e9",paper:"#fffdf6",line:"#eee7cb",title:"#64500f",intro:"#6c633f",glow1:"#f4df91",glow2:"#e5d38c",gold:"#d6aa3b"},dark:{ink:"#f4f0dc",muted:"#bcb28e",accent:"#e5ca78",fill:"#715b20",deep:"#47380f",cream:"#211e14",paper:"#2a271b",line:"#49422d",title:"#f7e9ae",intro:"#c4b989",glow1:"#5c4d26",glow2:"#6b581e",gold:"#f0d477"}},
+        orange:{label:"🍊 Orange",light:{ink:"#3d3026",muted:"#6c5a4c",accent:"#925025",fill:"#a85a2c",deep:"#80441e",cream:"#fcf4ec",paper:"#fffaf5",line:"#efe1d2",title:"#7e461f",intro:"#6c5a4c",glow1:"#f8cfaa",glow2:"#edd0ad",gold:"#e7b85f"},dark:{ink:"#f3ece5",muted:"#bbab9c",accent:"#efb17f",fill:"#74401f",deep:"#4c2914",cream:"#231a14",paper:"#2e241d",line:"#4a382c",title:"#ffdfbd",intro:"#c1aa96",glow1:"#6e4028",glow2:"#66401e",gold:"#efc477"}}
       };
       var categories = loadCategories();
       var ideas = [
@@ -524,20 +617,27 @@
         ["Milch","dairy","🥛"],["Naturjoghurt","dairy","🥣"],["Griechischer Joghurt","dairy","🥣"],["Quark","dairy","🥣"],["Skyr","dairy","🥣"],["Käse","dairy","🧀"],["Hüttenkäse","dairy","🧀"],["Kefir","dairy","🥛"],["Butter","dairy","🧈"],["Haferdrink","dairy","🥛"],["Sojajoghurt","dairy","🥣"],
         ["Eier","protein","🥚"],["Hähnchen","protein","🍗"],["Pute","protein","🍗"],["Lachs","protein","🐟"],["Fisch","protein","🐟"],["Thunfisch","protein","🐟"],["Rindfleisch","protein","🍲"],["Garnelen","protein","🦐"],["Tofu","protein","🧊"],["Seitan","protein","🍽️"],
         ["Wasser","drinks","💧"],["Sprudelwasser","drinks","🫧"],["Kräutertee","drinks","🍵"],["Früchtetee","drinks","🫖"],["Grüner Tee","drinks","🍵"],["Schwarzer Tee","drinks","☕"],["Kakao","drinks","🍫"],["Smoothie","drinks","🥤"],["Orangensaft","drinks","🧃"],["Apfelschorle","drinks","🍏"],["Kokoswasser","drinks","🥥"],["Brühe","drinks","🍵"],
-        ["Olivenöl","pantry","🫒"],["Rapsöl","pantry","🫙"],["Honig","pantry","🍯"],["Ahornsirup","pantry","🍁"],["Datteln","pantry","🌴"],["Rosinen","pantry","🍇"],["Oliven","pantry","🫒"],["Tomatensauce","pantry","🍅"],["Erdnussmus","pantry","🥜"],["Mandelmus","pantry","🥜"],["Marmelade","pantry","🍓"],["Dunkle Schokolade","pantry","🍫"],["Basilikum","pantry","🌿"],["Petersilie","pantry","🌿"],["Zimt","pantry","🟤"],["Essig","pantry","🫙"],["Gewürze","pantry","🧂"],["Kräuter","pantry","🌿"]
+        ["Olivenöl","pantry","🫒"],["Rapsöl","pantry","🫙"],["Honig","pantry","🍯"],["Ahornsirup","pantry","🍁"],["Datteln","pantry","🌴"],["Rosinen","pantry","🍇"],["Oliven","pantry","🫒"],["Tomatensauce","pantry","🍅"],["Erdnussmus","pantry","🥜"],["Mandelmus","pantry","🥜"],["Marmelade","pantry","🍓"],["Dunkle Schokolade","pantry","🍫"],["Basilikum","pantry","🌿"],["Petersilie","pantry","🌿"],["Zimt","pantry","🟤"],["Essig","pantry","🫙"],["Gewürze","pantry","🧂"],["Kräuter","pantry","🌿"],
+        ["Zähne putzen","health","🪥"],["Trinkflasche auffüllen","health","💧"],["Eine Pause machen","health","☕"],
+        ["Blumen gießen","home","🪴"],["Zimmer lüften","home","🪟"],["Bett machen","home","🛏️"],["Schreibtisch aufräumen","home","🧹"],
+        ["Spaziergang machen","movement","🚶"],["Dehnen","movement","🤸"],["Eine Runde Rad fahren","movement","🚲"],
+        ["Lernzeit einplanen","learning","📚"],["Tasche für morgen packen","learning","🎒"]
       ].map(function (entry) { return {name:entry[0],category:entry[1],emoji:entry[2]}; });
 
       var history=loadHistory();
       var items=loadItems(), currentDate=localDateKey(new Date()), checked=loadChecked(currentDate), activeCategory="all";
-      var remindersSent=loadReminderLog(currentDate), reordering=false, preferences=loadPreferences();
+      var reordering=false, preferences=loadPreferences(), completionInitialized=false, wasComplete=false;
       var selectedHistoryDate=currentDate, calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
-      var listElement=document.getElementById("items"), filterElement=document.getElementById("filters");
+      var listElement=document.getElementById("items"), planListElement=document.getElementById("planned-items"), filterElement=document.getElementById("filters");
       var scoreElement=document.getElementById("score"), progressTitle=document.getElementById("progress-title");
       var progressSubtitle=document.getElementById("progress-subtitle"), listCount=document.getElementById("list-count");
       var dateElement=document.getElementById("today"), progressTrack=document.querySelector(".progress-track");
       var progressFill=document.querySelector(".progress-fill"), form=document.getElementById("add-form");
       var streakCount=document.getElementById("streak-count"), streakLabel=document.getElementById("streak-label");
-      var reorderToggle=document.getElementById("reorder-toggle");
+      var reorderToggle=document.getElementById("reorder-toggle"), itemScheduleSelect=document.getElementById("item-schedule");
+      var itemWeekdayPicker=document.getElementById("item-weekday-picker");
+      var todayTab=document.getElementById("today-tab"), planningTab=document.getElementById("planning-tab");
+      var todayView=document.getElementById("today-view"), planningView=document.getElementById("planning-view");
       var input=document.getElementById("new-item"), categorySelect=document.getElementById("new-category");
       var ideasSearch=document.getElementById("ideas-search"), ideasCategory=document.getElementById("ideas-category");
       var ideasList=document.getElementById("ideas-list"), ideasPanel=document.getElementById("ideas-panel");
@@ -548,13 +648,12 @@
       var exportDataButton=document.getElementById("export-data-button"), importDataButton=document.getElementById("import-data-button");
       var importDataFile=document.getElementById("import-data-file");
       var historyPanel=document.getElementById("history-panel");
+      var qrDialog=document.getElementById("qr-dialog"), qrCanvas=document.getElementById("share-qr-canvas"), qrImportText=document.getElementById("qr-import-text");
       var weekRate=document.getElementById("week-rate"), weekMeta=document.getElementById("week-meta");
       var monthRate=document.getElementById("month-rate"), monthMeta=document.getElementById("month-meta");
       var calendarGrid=document.getElementById("calendar-grid"), calendarMonth=document.getElementById("calendar-month");
       var previousMonthButton=document.getElementById("previous-month"), nextMonthButton=document.getElementById("next-month");
       var dayDetails=document.getElementById("day-details");
-      var categoryManager=document.getElementById("category-manager");
-      var manageCategoriesButton=document.getElementById("manage-categories-button");
       var categoryEditor=document.getElementById("category-editor");
       var categoryForm=document.getElementById("category-form");
       var newCategoryEmoji=document.getElementById("new-category-emoji");
@@ -562,6 +661,49 @@
 
       function localDateKey(date) {
         return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+      }
+      var weekdayOrder=[1,2,3,4,5,6,0], weekdayLabels={0:"So",1:"Mo",2:"Di",3:"Mi",4:"Do",5:"Fr",6:"Sa"};
+      function selectedWeekdays(container) {
+        return Array.prototype.map.call(container.querySelectorAll("input[type=checkbox]:checked"),function (input) { return Number(input.value); });
+      }
+      function buildWeekdayPicker(container,selected,prefix) {
+        container.replaceChildren();
+        weekdayOrder.forEach(function (day) {
+          var label=document.createElement("label"); label.className="weekday-choice";
+          var checkbox=document.createElement("input"); checkbox.type="checkbox"; checkbox.value=String(day);
+          checkbox.id=prefix+"-day-"+day; checkbox.checked=selected.indexOf(day)>=0;
+          var text=document.createElement("span"); text.textContent=weekdayLabels[day];
+          label.append(checkbox,text); container.appendChild(label);
+        });
+      }
+      function createScheduleEditor(schedule,weekdays) {
+        var wrapper=document.createElement("div"); wrapper.className="schedule-editor";
+        var select=document.createElement("select"); select.className="schedule-select"; select.setAttribute("aria-label","Wiederholung");
+        [["daily","Jeden Tag"],["weekdays","An bestimmten Wochentagen"],["today","Nur heute"]].forEach(function (entry) {
+          var option=document.createElement("option"); option.value=entry[0]; option.textContent=entry[1]; select.appendChild(option);
+        });
+        select.value=["daily","weekdays","today"].indexOf(schedule)>=0 ? schedule : "daily";
+        var picker=document.createElement("div"); picker.className="weekday-picker"; picker.hidden=select.value!=="weekdays";
+        buildWeekdayPicker(picker,weekdays.length ? weekdays : [new Date().getDay()],"edit"+Math.random().toString(36).slice(2,7));
+        select.addEventListener("change",function () { picker.hidden=select.value!=="weekdays"; });
+        wrapper.append(select,picker);
+        return {wrapper:wrapper,select:select,picker:picker};
+      }
+      function scheduleLabel(item) {
+        if (item.schedule==="today") return "Nur heute";
+        if (item.schedule==="weekdays") return (item.weekdays || []).slice().sort(function (a,b) { return weekdayOrder.indexOf(a)-weekdayOrder.indexOf(b); }).map(function (day) { return weekdayLabels[day]; }).join(", ") || "Wochentage wählen";
+        return "Täglich";
+      }
+      function itemOccursOn(item,dateKey) {
+        if (item.schedule==="today") return item.scheduledDate===dateKey;
+        if (item.schedule==="weekdays") return (item.weekdays || []).indexOf(dateFromKey(dateKey).getDay())>=0;
+        return true;
+      }
+      function getTodayItems() { return items.filter(function (item) { return itemOccursOn(item,currentDate); }); }
+      function removeExpiredOneOffs(dateKey) {
+        var before=items.length;
+        items=items.filter(function (item) { return item.schedule!=="today" || !item.scheduledDate || item.scheduledDate>=dateKey; });
+        if (items.length!==before) saveItems();
       }
       function loadCategories() {
         try {
@@ -591,7 +733,7 @@
       function refreshCategoryUI(skipEditor) {
         if (!categoryExists(activeCategory) && activeCategory!=="all") activeCategory="all";
         renderFilters();
-        renderList();
+        renderLists();
         fillCategorySelects();
         if (!skipEditor) renderCategoryEditor();
         if (ideasPanel.open) renderIdeas();
@@ -680,23 +822,16 @@
             .map(function (item) {
               var category=categoryForItem(item);
               var matched=ideas.find(function (idea) { return idea.name.toLocaleLowerCase("de-DE")===item.name.toLocaleLowerCase("de-DE"); });
+              var schedule=["daily","weekdays","today"].indexOf(item.schedule)>=0 ? item.schedule : "daily";
+              var weekdays=Array.isArray(item.weekdays) ? item.weekdays.filter(function (day,index,list) { return Number.isInteger(day) && day>=0 && day<=6 && list.indexOf(day)===index; }) : [];
+              var scheduledDate=typeof item.scheduledDate==="string" && /^\d{4}-\d{2}-\d{2}$/.test(item.scheduledDate) ? item.scheduledDate : (schedule==="today" ? localDateKey(new Date()) : null);
               return {id:item.id,name:item.name,category:category,emoji:item.emoji || (matched && matched.emoji) || null,
-                reminderTime:typeof item.reminderTime==="string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(item.reminderTime) ? item.reminderTime : null};
+                schedule:schedule,weekdays:weekdays,scheduledDate:scheduledDate};
             });
         } catch (error) {}
-        return [{id:"nuts",name:"Nüsse",category:"nuts",emoji:"🥜"},{id:"apples",name:"Äpfel",category:"fruit",emoji:"🍎"}];
+        return [{id:"nuts",name:"Nüsse",category:"nuts",emoji:"🥜",schedule:"daily",weekdays:[],scheduledDate:null},{id:"apples",name:"Äpfel",category:"fruit",emoji:"🍎",schedule:"daily",weekdays:[],scheduledDate:null}];
       }
       function saveItems() { try { localStorage.setItem(ITEMS_KEY,JSON.stringify(items)); } catch (error) {} }
-      function loadReminderLog(todayKey) {
-        try {
-          var saved=JSON.parse(localStorage.getItem(REMINDERS_KEY)), today={};
-          if (saved && typeof saved==="object" && !Array.isArray(saved)) {
-            Object.keys(saved).forEach(function (key) { if (key.slice(-todayKey.length-1)==="@"+todayKey && saved[key]) today[key]=true; });
-          }
-          return today;
-        } catch (error) { return {}; }
-      }
-      function saveReminderLog() { try { localStorage.setItem(REMINDERS_KEY,JSON.stringify(remindersSent)); } catch (error) {} }
       function loadHistory() {
         var savedHistory={};
         try {
@@ -722,11 +857,12 @@
         return {};
       }
       function saveToday() {
-        var snapshot=items.map(function (item) {
+        var todayItems=getTodayItems();
+        var snapshot=todayItems.map(function (item) {
           return {name:item.name,emoji:item.emoji || getCategory(item.category).emoji,category:getCategory(item.category).name,checked:Boolean(checked[item.id])};
         });
         var completed=snapshot.filter(function (item) { return item.checked; }).length;
-        history[currentDate]={checked:Object.assign({},checked),total:items.length,completed:completed,items:snapshot};
+        history[currentDate]={checked:Object.assign({},checked),total:todayItems.length,completed:completed,items:snapshot};
         saveHistory();
         try { localStorage.setItem(DAY_KEY,JSON.stringify({date:currentDate,checked:checked})); } catch (error) {}
         if (historyPanel && historyPanel.open) renderHistory();
@@ -743,7 +879,7 @@
         return defaults;
       }
       function savePreferences() { try { localStorage.setItem(PREFERENCES_KEY,JSON.stringify(preferences)); } catch (error) {} }
-      function backupKeys() { return [ITEMS_KEY,DAY_KEY,HISTORY_KEY,THEME_KEY,CATEGORIES_KEY,PREFERENCES_KEY,REMINDERS_KEY]; }
+      function backupKeys() { return [ITEMS_KEY,DAY_KEY,HISTORY_KEY,THEME_KEY,CATEGORIES_KEY,PREFERENCES_KEY]; }
       function exportBackup() {
         saveItems(); saveCategories(); saveToday(); savePreferences();
         var storage={};
@@ -753,21 +889,20 @@
         storage[HISTORY_KEY]=JSON.stringify(history);
         storage[THEME_KEY]=document.body.dataset.theme==="dark" ? "dark" : "light";
         storage[PREFERENCES_KEY]=JSON.stringify(preferences);
-        storage[REMINDERS_KEY]=JSON.stringify(remindersSent);
-        var backup={app:"meine-tagesliste",version:1,createdAt:new Date().toISOString(),storage:storage};
+        var backup={app:"meine-tagesliste",version:2,createdAt:new Date().toISOString(),storage:storage};
         var blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}), url=URL.createObjectURL(blob);
         var link=document.createElement("a"); link.href=url; link.download="tagesliste-sicherung-"+currentDate+".json";
         document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(function () { URL.revokeObjectURL(url); },1000);
         showToast("Sicherung heruntergeladen.");
       }
       function restoreBackup(backup) {
-        if (!backup || backup.app!=="meine-tagesliste" || backup.version!==1 || !backup.storage || typeof backup.storage!=="object") return "invalid";
+        if (!backup || backup.app!=="meine-tagesliste" || [1,2].indexOf(backup.version)<0 || !backup.storage || typeof backup.storage!=="object") return "invalid";
         try {
           var savedItems=JSON.parse(backup.storage[ITEMS_KEY]), savedCategories=JSON.parse(backup.storage[CATEGORIES_KEY]);
           var savedHistory=JSON.parse(backup.storage[HISTORY_KEY]);
           if (!Array.isArray(savedItems) || !Array.isArray(savedCategories) || !savedHistory || typeof savedHistory!=="object" || Array.isArray(savedHistory)) return "invalid";
         } catch (error) { return "invalid"; }
-        if (!window.confirm("Diese Sicherung ersetzt Liste, Kategorien, Verlauf und Einstellungen in dieser App. Fortfahren?")) return "cancelled";
+        if (!window.confirm("Diese Sicherung ersetzt Routinen, Kategorien, heutige Häkchen, Verlauf und Design in dieser App. Fortfahren?")) return "cancelled";
         var previous={}; backupKeys().forEach(function (key) { previous[key]=localStorage.getItem(key); });
         try {
           backupKeys().forEach(function (key) {
@@ -787,11 +922,80 @@
         reader.onload=function () {
           try {
             var backup=JSON.parse(String(reader.result));
-            if (restoreBackup(backup)==="invalid") showToast("Diese Datei ist keine passende Tageslisten-Sicherung.","info");
+            if (restoreBackup(backup)==="invalid") showToast("Diese Datei ist keine passende Tagescheck-Sicherung.","info");
           } catch (error) { showToast("Die Sicherungsdatei konnte nicht gelesen werden.","info"); }
         };
         reader.onerror=function () { showToast("Die Sicherungsdatei konnte nicht gelesen werden.","info"); };
         reader.readAsText(file);
+      }
+      var QR_TRANSFER_PREFIX="TAGESCHECK-TRANSFER:";
+      function utf8ToBase64(value) {
+        var bytes=new TextEncoder().encode(value), binary="";
+        for (var i=0;i<bytes.length;i++) binary+=String.fromCharCode(bytes[i]);
+        return btoa(binary);
+      }
+      function base64ToUtf8(value) {
+        var binary=atob(value), bytes=new Uint8Array(binary.length);
+        for (var i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+      function currentQrTransfer() {
+        return {app:"meine-tagesliste-qr",version:1,items:items,categories:categories.slice(1),
+          theme:document.body.dataset.theme==="dark" ? "dark" : "light",preferences:preferences};
+      }
+      function showQrTransfer() {
+        if (typeof qrcode!=="function") { showToast("QR-Modul fehlt. Nutze bitte die JSON-Sicherung.","info"); return; }
+        try {
+          var transferText=QR_TRANSFER_PREFIX+utf8ToBase64(JSON.stringify(currentQrTransfer()));
+          var code=qrcode(0,"L"); code.addData(transferText,"Byte"); code.make();
+          var context=qrCanvas.getContext("2d"), modules=code.getModuleCount(), cell=Math.max(2,Math.floor(600/(modules+8)));
+          var size=(modules+8)*cell; qrCanvas.width=size; qrCanvas.height=size;
+          context.fillStyle="#fff"; context.fillRect(0,0,size,size); context.fillStyle="#111";
+          for (var row=0;row<modules;row++) for (var col=0;col<modules;col++) if (code.isDark(row,col)) context.fillRect((col+4)*cell,(row+4)*cell,cell,cell);
+          qrCanvas.setAttribute("aria-label","QR-Code, "+modules+" mal "+modules+" Felder");
+          qrCanvas.dataset.transfer=transferText;
+          qrDialog.showModal();
+        } catch (error) {
+          showToast("Die Liste ist für einen QR-Code zu umfangreich. Nutze die JSON-Sicherung.","info");
+        }
+      }
+      function applyQrTransfer(text) {
+        var raw=String(text || "").trim().replace(/\s/g,"");
+        if (raw.indexOf(QR_TRANSFER_PREFIX)!==0) { showToast("Das ist kein Tagescheck-QR-Text.","info"); return; }
+        var data;
+        try { data=JSON.parse(base64ToUtf8(raw.slice(QR_TRANSFER_PREFIX.length))); } catch (error) { showToast("Der QR-Text konnte nicht gelesen werden.","info"); return; }
+        if (!data || data.app!=="meine-tagesliste-qr" || data.version!==1 || !Array.isArray(data.items) || !Array.isArray(data.categories) || !data.preferences || typeof data.preferences!=="object") {
+          showToast("Der QR-Code enthält keine passende Tagescheck-Liste.","info"); return;
+        }
+        if (!data.items.every(function (item) { return item && typeof item.id==="string" && typeof item.name==="string" && item.name.trim(); }) ||
+            !data.categories.every(function (category) { return category && typeof category.id==="string" && typeof category.name==="string" && category.name.trim(); })) {
+          showToast("Der QR-Code enthält fehlerhafte Einträge.","info"); return;
+        }
+        if (!window.confirm("Diese Übertragung ersetzt deine Routinen und Kategorien und setzt die Häkchen für heute zurück. Dein Verlauf bis gestern bleibt erhalten. Fortfahren?")) return;
+        var transferredItems=data.items.map(function (item) {
+          var schedule=["daily","weekdays","today"].indexOf(item.schedule)>=0 ? item.schedule : "daily";
+          var days=Array.isArray(item.weekdays) ? item.weekdays.filter(function (day,index,list) { return Number.isInteger(day) && day>=0 && day<=6 && list.indexOf(day)===index; }) : [];
+          return {id:item.id,name:item.name.trim(),category:item.category,emoji:typeof item.emoji==="string" ? item.emoji : null,
+            schedule:schedule,weekdays:days,scheduledDate:schedule==="today" ? currentDate : null};
+        });
+        var importedHistory=Object.assign({},history), dayItems=transferredItems.filter(function (item) { return itemOccursOn(item,currentDate); });
+        importedHistory[currentDate]={checked:{},total:dayItems.length,completed:0,items:dayItems.map(function (item) {
+          var category=data.categories.find(function (entry) { return entry.id===item.category; });
+          return {name:item.name,emoji:item.emoji || (category && category.emoji) || "•",category:(category && category.name) || "",checked:false};
+        })};
+        var transferredPreferences={palette:palettes[data.preferences.palette] ? data.preferences.palette : "forest",
+          fontSize:["small","normal","large"].indexOf(data.preferences.fontSize)>=0 ? data.preferences.fontSize : "normal",
+          density:["comfortable","compact"].indexOf(data.preferences.density)>=0 ? data.preferences.density : "comfortable"};
+        var storage={}; storage[ITEMS_KEY]=JSON.stringify(transferredItems); storage[CATEGORIES_KEY]=JSON.stringify(data.categories);
+        storage[THEME_KEY]=data.theme==="dark" ? "dark" : "light"; storage[PREFERENCES_KEY]=JSON.stringify(transferredPreferences);
+        storage[DAY_KEY]=JSON.stringify({date:currentDate,checked:{}}); storage[HISTORY_KEY]=JSON.stringify(importedHistory);
+        var previous={}; backupKeys().forEach(function (key) { previous[key]=localStorage.getItem(key); });
+        try { backupKeys().forEach(function (key) { localStorage.setItem(key,storage[key]); }); }
+        catch (error) {
+          backupKeys().forEach(function (key) { try { if (previous[key]===null) localStorage.removeItem(key); else localStorage.setItem(key,previous[key]); } catch (restoreError) {} });
+          showToast("Die Übertragung passt nicht in den verfügbaren Speicher.","info"); return;
+        }
+        showToast("Tagescheck per QR übernommen."); window.setTimeout(function () { window.location.reload(); },500);
       }
       function rgbFromHex(hex) {
         var value=hex.replace("#","");
@@ -827,7 +1031,7 @@
         if (paletteSelect) paletteSelect.value=preferences.palette;
         if (fontSizeSelect) fontSizeSelect.value=preferences.fontSize;
         if (displayDensitySelect) displayDensitySelect.value=preferences.density;
-        var rootSizes={small:"14px",normal:"16px",large:"19px"};
+        var rootSizes={small:"15px",normal:"16px",large:"19px"};
         document.documentElement.style.fontSize=rootSizes[preferences.fontSize] || rootSizes.normal;
         document.body.setAttribute("data-layout",preferences.density);
         applyPalette(preferences.palette);
@@ -937,42 +1141,27 @@
         renderPeriodStats(); renderCalendar(); renderDayDetails();
       }
       function showToast(text,type) {
-        toast.textContent=text; toast.className=type==="info" ? "show info" : (type==="reminder" ? "show reminder" : "show");
+        toast.textContent=text; toast.className=type==="info" ? "show info" : "show";
         window.clearTimeout(toastTimer); toastTimer=window.setTimeout(function () { toast.className=""; },2400);
       }
-      function requestNotificationPermission() {
-        if (typeof Notification==="undefined" || Notification.permission!=="default") return;
-        try { Notification.requestPermission().catch(function () {}); } catch (error) {}
-      }
-      function sendBrowserNotification(item) {
-        if (typeof Notification==="undefined" || Notification.permission!=="granted") return;
-        var options={body:item.name+" steht auf deiner Tagesliste.",icon:"./icon.svg",tag:"tagesliste-"+item.id};
-        function show(registration) {
-          if (registration && typeof registration.showNotification==="function") registration.showNotification("Tagesliste",options).catch(function () {});
-          else { try { new Notification("Tagesliste",options); } catch (error) {} }
-        }
-        if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(show).catch(function () { show(null); });
-        else show(null);
-      }
-      function checkReminders() {
-        var now=new Date(), key=localDateKey(now), time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-        items.forEach(function (item) {
-          if (!item.reminderTime || item.reminderTime!==time || checked[item.id]) return;
-          var sentKey=item.id+"@"+key;
-          if (remindersSent[sentKey]) return;
-          remindersSent[sentKey]=true; saveReminderLog();
-          showToast("⏰ Zeit für: "+item.name,"reminder"); sendBrowserNotification(item);
-        });
-      }
       function updateProgress() {
-        var complete=items.filter(function (item) { return Boolean(checked[item.id]); }).length;
-        var total=items.length, percentage=total ? Math.round(complete/total*100) : 0;
+        var dueToday=getTodayItems(), complete=dueToday.filter(function (item) { return Boolean(checked[item.id]); }).length;
+        var total=dueToday.length, percentage=total ? Math.round(complete/total*100) : 0, isComplete=total>0 && complete===total;
         scoreElement.textContent=complete+"/"+total; progressFill.style.width=percentage+"%";
         progressTrack.setAttribute("aria-valuenow",String(percentage));
-        listCount.textContent=total+(total===1 ? " Zutat" : " Zutaten");
-        if (total===0) { progressTitle.textContent="Deine Liste wartet auf dich"; progressSubtitle.textContent="Füge hinzu, woran du denken möchtest"; }
-        else if (complete===total) { progressTitle.textContent="Alles abgehakt — schön gemacht!"; progressSubtitle.textContent="Du hast alles auf deiner Liste erledigt"; }
-        else { progressTitle.textContent="Dein Tag, dein Tempo"; progressSubtitle.textContent="Deine Häkchen starten morgen neu"; }
+        listCount.textContent=total+(total===1 ? " Eintrag" : " Einträge");
+        if (total===0) { progressTitle.textContent="Dein Tag, dein Tempo"; progressSubtitle.textContent="Heute ist nichts geplant — du kannst etwas hinzufügen"; }
+        else if (isComplete) { progressTitle.textContent="Alles für heute geschafft!"; progressSubtitle.textContent="Du hast deine geplanten Einträge abgehakt"; }
+        else { progressTitle.textContent="Dein Tag, dein Tempo"; progressSubtitle.textContent="Deine heutigen Häkchen starten um Mitternacht neu"; }
+        var progressCard=document.querySelector(".progress-card");
+        progressCard.classList.toggle("is-complete",isComplete);
+        if (isComplete) {
+          var messages=["Stark gemacht — ein Schritt nach dem anderen!","Alles für heute erledigt. Gönn dir einen Moment!","Dein Tagescheck ist geschafft. Gut gemacht!","Heute alles abgehakt — weiter in deinem Tempo!"];
+          var completionNote=document.getElementById("completion-note");
+          if (!completionInitialized) completionNote.textContent="Alles für heute geschafft.";
+          else if (!wasComplete) completionNote.textContent=messages[Math.floor(Math.random()*messages.length)];
+        } else document.getElementById("completion-note").textContent="";
+        wasComplete=isComplete; completionInitialized=true;
         renderStreak();
       }
       function renderStreak() {
@@ -996,44 +1185,47 @@
         categories.forEach(function (category) {
           var button=document.createElement("button"); button.className="filter"; button.type="button";
           button.textContent=category.emoji+" "+category.name; button.setAttribute("aria-pressed",String(activeCategory===category.id));
-          button.addEventListener("click",function () { activeCategory=category.id; renderFilters(); renderList(); });
+          button.addEventListener("click",function () { activeCategory=category.id; renderFilters(); renderLists(); });
           filterElement.appendChild(button);
         });
       }
-      function moveItem(itemId,direction) {
-        var visible=items.filter(function (item) { return activeCategory==="all" || item.category===activeCategory; });
-        var visibleIndex=visible.findIndex(function (item) { return item.id===itemId; });
+      function moveItem(itemId,direction,allItems) {
+        var source=allItems ? items : getTodayItems().filter(function (item) { return activeCategory==="all" || item.category===activeCategory; });
+        var visibleIndex=source.findIndex(function (item) { return item.id===itemId; });
         if (visibleIndex<0) return;
-        var target=visible[visibleIndex+direction];
+        var target=source[visibleIndex+direction];
         if (!target) return;
         var from=items.findIndex(function (item) { return item.id===itemId; });
         var to=items.findIndex(function (item) { return item.id===target.id; });
         var held=items[from]; items[from]=items[to]; items[to]=held;
-        saveItems(); saveToday(); renderList();
+        saveItems(); saveToday(); renderLists();
       }
-      function renderList() {
-        listElement.replaceChildren();
-        var visible=items.filter(function (item) { return activeCategory==="all" || item.category===activeCategory; });
+      function renderList(targetList,sourceItems,isPlanning) {
+        targetList.replaceChildren();
+        var visible=isPlanning ? sourceItems : sourceItems.filter(function (item) { return activeCategory==="all" || item.category===activeCategory; });
         if (visible.length===0) {
           var empty=document.createElement("li"); empty.className="empty-state";
-          var symbol=document.createElement("span"); symbol.className="empty-emoji"; symbol.textContent=activeCategory==="all" ? "🪴" : getCategory(activeCategory).emoji;
+          var symbol=document.createElement("span"); symbol.className="empty-emoji"; symbol.textContent=isPlanning ? "🪴" : (activeCategory==="all" ? "🪴" : getCategory(activeCategory).emoji);
           var text=document.createElement("span");
-          text.textContent=activeCategory==="all" ? "Noch ist deine Liste leer. Füge etwas Eigenes hinzu oder stöbere bei den Zutaten-Ideen." : "Hier ist noch nichts eingetragen. Füge unten eine Zutat in dieser Kategorie hinzu.";
-          empty.append(symbol,text); listElement.appendChild(empty);
+          text.textContent=isPlanning ? "Noch keine Routinen gespeichert." : (activeCategory==="all" ? "Für heute ist noch nichts geplant. Füge etwas hinzu oder wähle eine Idee aus." : "Für diese Kategorie ist heute nichts geplant.");
+          empty.append(symbol,text); targetList.appendChild(empty);
         }
         visible.forEach(function (item,visibleIndex) {
-          var row=document.createElement("li"); row.className="item"+(checked[item.id] ? " is-checked" : "");
-          var checkbox=document.createElement("input"); checkbox.className="item-check"; checkbox.type="checkbox";
-          checkbox.checked=Boolean(checked[item.id]); checkbox.setAttribute("aria-label",item.name+" abhaken");
-          checkbox.addEventListener("change",function () {
-            checked[item.id]=checkbox.checked; row.classList.toggle("is-checked",checkbox.checked);
-            saveToday(); updateProgress();
-          });
+          var row=document.createElement("li"); row.className="item"+(!isPlanning && checked[item.id] ? " is-checked" : "");
+          var checkbox=null;
+          if (!isPlanning) {
+            checkbox=document.createElement("input"); checkbox.className="item-check"; checkbox.type="checkbox";
+            checkbox.checked=Boolean(checked[item.id]); checkbox.setAttribute("aria-label",item.name+" abhaken");
+            checkbox.addEventListener("change",function () {
+              checked[item.id]=checkbox.checked; row.classList.toggle("is-checked",checkbox.checked);
+              saveToday(); updateProgress();
+            });
+          }
           var emoji=document.createElement("span"); emoji.className="item-emoji"; emoji.setAttribute("aria-hidden","true");
           emoji.textContent=item.emoji || getCategory(item.category).emoji;
           var copy=document.createElement("span"); copy.className="item-copy";
           var name=document.createElement("span"); name.className="item-name"; name.textContent=item.name;
-          var category=document.createElement("span"); category.className="item-category"; category.textContent=getCategory(item.category).name+(item.reminderTime ? " · ⏰ "+item.reminderTime : "");
+          var category=document.createElement("span"); category.className="item-category"; category.textContent=getCategory(item.category).name+" · "+scheduleLabel(item);
           copy.append(name,category);
           var actions=document.createElement("span"); actions.className="item-actions";
           var moveButtons=document.createElement("span"); moveButtons.className="move-buttons";
@@ -1041,22 +1233,19 @@
           moveUp.disabled=visibleIndex===0; moveUp.setAttribute("aria-label",item.name+" nach oben verschieben");
           var moveDown=document.createElement("button"); moveDown.className="move-button"; moveDown.type="button"; moveDown.textContent="↓";
           moveDown.disabled=visibleIndex===visible.length-1; moveDown.setAttribute("aria-label",item.name+" nach unten verschieben");
-          moveUp.addEventListener("click",function () { moveItem(item.id,-1); });
-          moveDown.addEventListener("click",function () { moveItem(item.id,1); });
+          moveUp.addEventListener("click",function () { moveItem(item.id,-1,isPlanning); });
+          moveDown.addEventListener("click",function () { moveItem(item.id,1,isPlanning); });
           moveButtons.append(moveUp,moveDown);
           var edit=document.createElement("button"); edit.className="remove-button edit-button"; edit.type="button"; edit.textContent="✎";
-          edit.setAttribute("aria-label",item.name+" bearbeiten oder Erinnerung einstellen"); edit.title="Name und Erinnerung bearbeiten";
+          edit.setAttribute("aria-label",item.name+" bearbeiten"); edit.title="Eintrag bearbeiten";
           var remove=document.createElement("button"); remove.className="remove-button"; remove.type="button"; remove.textContent="×";
           remove.setAttribute("aria-label",item.name+" aus der Liste entfernen");
           edit.addEventListener("click",function () {
             var editor=document.createElement("div"); editor.className="inline-editor";
             var editInput=document.createElement("input"); editInput.className="inline-edit"; editInput.type="text";
             editInput.maxLength=70; editInput.value=item.name; editInput.setAttribute("aria-label","Eintrag bearbeiten");
-            var reminderLabel=document.createElement("label"); reminderLabel.className="reminder-editor-label";
-            var reminderCaption=document.createElement("span"); reminderCaption.textContent="⏰ Erinnerung (optional)";
-            var reminderInput=document.createElement("input"); reminderInput.className="reminder-input"; reminderInput.type="time";
-            reminderInput.value=item.reminderTime || ""; reminderInput.setAttribute("aria-label","Erinnerungszeit für "+item.name);
-            reminderLabel.append(reminderCaption,reminderInput); editor.append(editInput,reminderLabel);
+            var scheduleEditor=createScheduleEditor(item.schedule,item.weekdays || []);
+            editor.append(editInput,scheduleEditor.wrapper);
             var save=document.createElement("button"); save.className="inline-edit-action"; save.type="button"; save.textContent="✓";
             save.setAttribute("aria-label","Änderung speichern");
             var cancel=document.createElement("button"); cancel.className="inline-edit-action cancel"; cancel.type="button"; cancel.textContent="×";
@@ -1066,27 +1255,36 @@
               if (!value) { showToast("Der Eintrag darf nicht leer sein.","info"); editInput.focus(); return; }
               var duplicate=items.some(function (entry) { return entry.id!==item.id && entry.name.toLocaleLowerCase("de-DE")===value.toLocaleLowerCase("de-DE"); });
               if (duplicate) { showToast("Das steht schon auf deiner Liste.","info"); editInput.focus(); return; }
-              item.name=value; item.reminderTime=reminderInput.value || null; saveItems(); saveToday(); renderList();
+              var nextSchedule=scheduleEditor.select.value, nextWeekdays=selectedWeekdays(scheduleEditor.picker);
+              if (nextSchedule==="weekdays" && !nextWeekdays.length) { showToast("Wähle mindestens einen Wochentag.","info"); return; }
+              item.name=value; item.schedule=nextSchedule; item.weekdays=nextSchedule==="weekdays" ? nextWeekdays : [];
+              item.scheduledDate=nextSchedule==="today" ? currentDate : null;
+              saveItems(); saveToday(); renderLists();
               if (ideasPanel.open) renderIdeas();
-              if (item.reminderTime) { requestNotificationPermission(); checkReminders(); }
-              showToast(item.reminderTime ? "Eintrag und Erinnerung gespeichert." : "Eintrag gespeichert.");
+              showToast("Eintrag gespeichert.");
             }
             save.addEventListener("click",commitEdit);
-            cancel.addEventListener("click",function () { renderList(); });
+            cancel.addEventListener("click",function () { renderLists(); });
             editInput.addEventListener("keydown",function (event) {
               if (event.key==="Enter") { event.preventDefault(); commitEdit(); }
-              if (event.key==="Escape") { event.preventDefault(); renderList(); }
+              if (event.key==="Escape") { event.preventDefault(); renderLists(); }
             });
-            checkbox.hidden=true; emoji.hidden=true; edit.hidden=true; remove.hidden=true;
+            if (checkbox) checkbox.hidden=true; emoji.hidden=true; edit.hidden=true; remove.hidden=true;
             copy.replaceChildren(editor); actions.replaceChildren(save,cancel);
             editInput.focus(); editInput.select();
           });
           remove.addEventListener("click",function () {
             items=items.filter(function (entry) { return entry.id!==item.id; }); delete checked[item.id];
-            saveItems(); saveToday(); renderFilters(); renderList(); if (ideasPanel.open) renderIdeas(); showToast(item.name+" entfernt.","info");
+            saveItems(); renderFilters(); saveToday(); renderLists(); if (ideasPanel.open) renderIdeas(); showToast(item.name+" entfernt.","info");
           });
-          actions.append(moveButtons,edit,remove); row.append(checkbox,emoji,copy,actions); listElement.appendChild(row);
+          actions.append(moveButtons,edit,remove);
+          if (checkbox) row.append(checkbox,emoji,copy,actions); else row.append(emoji,copy,actions);
+          targetList.appendChild(row);
         });
+      }
+      function renderLists() {
+        renderList(listElement,getTodayItems(),false);
+        renderList(planListElement,items,true);
         updateProgress();
       }
       function renderIdeas() {
@@ -1115,45 +1313,65 @@
             var emoji=document.createElement("span"); emoji.className="idea-emoji"; emoji.textContent=idea.emoji;
             var label=document.createElement("span"); label.textContent=idea.name;
             var plus=document.createElement("span"); plus.className="idea-plus"; plus.textContent=already ? "✓" : "+";
-            button.append(emoji,label,plus); button.setAttribute("aria-label",already ? idea.name+" steht schon auf der Liste" : idea.name+" zur Tagesliste hinzufügen");
+            button.append(emoji,label,plus); button.setAttribute("aria-label",already ? idea.name+" steht schon auf dem Tagescheck" : idea.name+" zum Tagescheck hinzufügen");
             button.addEventListener("click",function () { addItem(idea.name,idea.category,idea.emoji); });
             grid.appendChild(button);
           });
           group.append(heading,grid); ideasList.appendChild(group);
         });
       }
-      function addItem(name,categoryId,emoji) {
+      function addItem(name,categoryId,emoji,scheduleOptions) {
         var clean=name.trim(); if (!clean) return false;
         var exists=items.some(function (item) { return item.name.toLocaleLowerCase("de-DE")===clean.toLocaleLowerCase("de-DE"); });
         if (exists) { showToast(clean+" steht schon auf deiner Liste.","info"); return false; }
         var matched=ideas.find(function (idea) { return idea.name.toLocaleLowerCase("de-DE")===clean.toLocaleLowerCase("de-DE"); });
-        var matchedCategory=matched && categoryExists(matched.category) ? matched.category : null;
+        var ideaCategory=matched && ideaCategories.find(function (category) { return category.id===matched.category; });
+        var namedCategory=ideaCategory && categories.find(function (category) { return category.id!=="all" && category.name.toLocaleLowerCase("de-DE")===ideaCategory.name.toLocaleLowerCase("de-DE"); });
+        var matchedCategory=matched && categoryExists(matched.category) ? matched.category : (namedCategory && namedCategory.id);
         var finalCategory=matchedCategory || (categoryExists(categoryId) ? categoryId : fallbackCategory().id);
-        items.push({id:makeId(),name:clean,category:finalCategory,emoji:emoji || (matched && matched.emoji) || null});
-        saveItems(); saveToday(); activeCategory="all"; renderFilters(); renderList();
+        var schedule=scheduleOptions && ["daily","weekdays","today"].indexOf(scheduleOptions.schedule)>=0 ? scheduleOptions.schedule : "daily";
+        var weekdays=schedule==="weekdays" && scheduleOptions && Array.isArray(scheduleOptions.weekdays) ? scheduleOptions.weekdays : [];
+        items.push({id:makeId(),name:clean,category:finalCategory,emoji:emoji || (matched && matched.emoji) || null,
+          schedule:schedule,weekdays:weekdays,scheduledDate:schedule==="today" ? currentDate : null});
+        saveItems(); saveToday(); activeCategory="all"; renderFilters(); renderLists();
         if (ideasPanel.open) renderIdeas();
-        showToast(clean+" ist auf deiner Liste! ✨"); return true;
+        showToast(schedule==="today" || schedule==="daily" || weekdays.indexOf(dateFromKey(currentDate).getDay())>=0 ? clean+" ist für heute eingeplant! ✨" : "Routine gespeichert. Sie erscheint an deinen Wochentagen."); return true;
       }
 
       fillCategorySelects();
       renderCategoryEditor();
-      manageCategoriesButton.addEventListener("click",function () {
-        categoryManager.hidden=!categoryManager.hidden;
-        manageCategoriesButton.setAttribute("aria-expanded",String(!categoryManager.hidden));
-        if (!categoryManager.hidden) renderCategoryEditor();
-      });
+      buildWeekdayPicker(itemWeekdayPicker,[new Date().getDay()],"add");
+      itemScheduleSelect.addEventListener("change",function () { itemWeekdayPicker.hidden=itemScheduleSelect.value!=="weekdays"; });
+      function switchView(showPlanning) {
+        todayView.hidden=showPlanning; planningView.hidden=!showPlanning;
+        todayTab.setAttribute("aria-selected",String(!showPlanning)); planningTab.setAttribute("aria-selected",String(showPlanning));
+        if (showPlanning) { renderLists(); if (historyPanel.open) renderHistory(); if (ideasPanel.open) renderIdeas(); }
+      }
+      todayTab.addEventListener("click",function () { switchView(false); });
+      planningTab.addEventListener("click",function () { switchView(true); });
       reorderToggle.addEventListener("click",function () {
         reordering=!reordering;
         document.body.setAttribute("data-reordering",String(reordering));
         reorderToggle.setAttribute("aria-pressed",String(reordering));
         reorderToggle.textContent=reordering ? "✓ Fertig" : "↕ Sortieren";
-        renderList();
+        renderLists();
       });
       exportDataButton.addEventListener("click",exportBackup);
       importDataButton.addEventListener("click",function () { importDataFile.click(); });
       importDataFile.addEventListener("change",function () {
         if (importDataFile.files && importDataFile.files[0]) readBackupFile(importDataFile.files[0]);
         importDataFile.value="";
+      });
+      document.getElementById("show-qr-button").addEventListener("click",showQrTransfer);
+      document.getElementById("import-qr-button").addEventListener("click",function () { applyQrTransfer(qrImportText.value); });
+      document.getElementById("close-qr-button").addEventListener("click",function () { qrDialog.close(); });
+      qrDialog.addEventListener("click",function (event) { if (event.target===qrDialog) qrDialog.close(); });
+      document.getElementById("copy-qr-text-button").addEventListener("click",function () {
+        var text=qrCanvas.dataset.transfer || "";
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { showToast("QR-Text kopiert."); }).catch(function () { showToast("Kopieren nicht möglich. Scanne den Code mit der Kamera.","info"); });
+        } else showToast("Scanne den Code mit der Kamera und kopiere den Text.","info");
       });
       paletteSelect.addEventListener("change",function () {
         preferences.palette=paletteSelect.value; savePreferences(); applyPreferences();
@@ -1178,10 +1396,14 @@
         showToast(name+" hinzugefügt! ✨"); newCategoryName.focus();
       });
       dateElement.textContent=new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
-      document.getElementById("ideas-count").textContent=ideas.length+" Zutaten zum Aussuchen";
+      document.getElementById("ideas-count").textContent=ideas.length+" Ideen zum Aussuchen";
       form.addEventListener("submit",function (event) {
         event.preventDefault(); var name=input.value.trim(); if (!name) { input.focus(); return; }
-        if (addItem(name,categorySelect.value)) { input.value=""; categorySelect.value="other"; input.focus(); }
+        var schedule=itemScheduleSelect.value, weekdays=schedule==="weekdays" ? selectedWeekdays(itemWeekdayPicker) : [];
+        if (schedule==="weekdays" && !weekdays.length) { showToast("Wähle mindestens einen Wochentag.","info"); itemWeekdayPicker.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+        if (addItem(name,categorySelect.value,null,{schedule:schedule,weekdays:weekdays})) {
+          input.value=""; categorySelect.value=fallbackCategory().id; itemScheduleSelect.value="daily"; itemWeekdayPicker.hidden=true; input.focus();
+        }
       });
       ideasSearch.addEventListener("input",renderIdeas); ideasCategory.addEventListener("change",renderIdeas);
       ideasPanel.addEventListener("toggle",function () { if (ideasPanel.open) renderIdeas(); });
@@ -1199,22 +1421,21 @@
       window.setInterval(function () {
         var latest=localDateKey(new Date());
         if (latest!==currentDate) {
+          saveToday();
           currentDate=latest; checked=loadChecked(currentDate); selectedHistoryDate=currentDate;
-          remindersSent=loadReminderLog(currentDate);
+          removeExpiredOneOffs(currentDate);
           calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
           dateElement.textContent=new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
-          saveToday(); renderList();
+          saveToday(); renderLists();
         }
       },60000);
-      window.setInterval(checkReminders,15000);
-      document.addEventListener("visibilitychange",function () { if (!document.hidden) checkReminders(); });
-      manageCategoriesButton.setAttribute("aria-expanded","false");
+      removeExpiredOneOffs(currentDate);
+      saveItems();
+      try { localStorage.removeItem("meine-tagesliste-reminded-v1"); } catch (error) {}
       applyTheme(loadTheme());
       applyPreferences();
-      renderFilters(); renderList();
+      renderFilters(); renderLists();
       saveToday();
-      updateProgress();
-      checkReminders();
       renderHistory();
     }());
   </script>
