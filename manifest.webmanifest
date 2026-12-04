@@ -1,7 +1,7 @@
 {
   "name": "Meine Tagesliste",
   "short_name": "Tagesliste",
-  "description": "Deine persönliche Liste mit eigenen Kategorien und Zutaten-Ideen.",
+  "description": "Deine persönliche Tagesliste mit Zutaten-Ideen, Farbwelten und optionalen Erinnerungen.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
