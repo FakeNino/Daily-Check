@@ -1,7 +1,7 @@
 {
-  "name": "Meine Tagesliste",
-  "short_name": "Tagesliste",
-  "description": "Deine persönliche Tagesliste mit Zutaten-Ideen, Farbwelten und optionalen Erinnerungen.",
+  "name": "Mein Tagescheck",
+  "short_name": "Tagescheck",
+  "description": "Dein persönlicher Tagescheck für Gewohnheiten, Aufgaben und Routinen.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
